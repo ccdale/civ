@@ -95,20 +95,19 @@ void qiv_display_text_window(qiv_image *q, const char *infotextdisplay,
                              const char *strs[], const char *continue_msg)
 {
   int temp, text_w = 0, text_h, i, maxlines;
-  int x, y, width, height, text_left;
+  int width, height, text_left;
 
   int ascent;
   int descent;
+  cairo_t *cr;
 
   ascent  = PANGO_PIXELS(pango_font_metrics_get_ascent(metrics));
   descent = PANGO_PIXELS(pango_font_metrics_get_descent(metrics));
 
   if (fullscreen) {
-    x = y = 0;
     width = monitor[q->mon_id].width;
     height = monitor[q->mon_id].height;
   } else {
-    x = y = 0;
     width = q->win_w;
     height = q->win_h;
   }
@@ -135,27 +134,29 @@ void qiv_display_text_window(qiv_image *q, const char *infotextdisplay,
   text_left = width/2 - text_w/2 - 4;
   if (text_left < 2)  text_left = 2;            /* if window/screen is smaller than text */
 
-  gdk_draw_rectangle(q->win, q->bg_gc, y,
-                     x + text_left,
-                     y + height/2 - text_h/2 - 4,
-                     x + text_w + 7, text_h + 7);
-  gdk_draw_rectangle(q->win, q->status_gc, y + 1,
-                     x + text_left + 1,
-                     y + height/2 - text_h/2 - 3,
-                     x + text_w + 6, text_h + 6);
+  cr = gdk_cairo_create (q->win);
+
+  set_cairo_color(cr, 0);
+  cairo_rectangle(cr, text_left, height/2 - text_h/2 - 4, text_w+7, text_h+7);
+  cairo_fill (cr);
+
+  set_cairo_color(cr, STATUSBAR_BG);
+  cairo_rectangle(cr, text_left + 1, height/2 - text_h/2 - 3, text_w+5, text_h+5);
+  cairo_fill (cr);
+
+  set_cairo_color(cr, 0);
   for (i = 0; strs[i] && i < maxlines; i++) {
        pango_layout_set_text(layout, strs[i], -1);
-       gdk_draw_layout (q->win, q->text_gc, x + text_left + 4, y + height/2 - text_h/2  +
-                  i * (ascent + descent), layout);
+       cairo_move_to (cr,  text_left + 4, height/2 - text_h/2  + i * (ascent + descent));
+       pango_cairo_show_layout(cr, layout);
   }
 
   /* Display Push Any Key... message */
   pango_layout_set_text(layout, continue_msg, -1);
   pango_layout_get_pixel_size (layout, &temp, NULL);
-  gdk_draw_layout (q->win, q->text_gc,
-                   x + width/2 - temp/2,
-                   y + height/2 - text_h/2 - descent + (i+1) * (ascent + descent),
-                   layout);
+  cairo_move_to (cr, width/2 - temp/2, height/2 - text_h/2 - descent + (i+1)*(ascent + descent));
+  pango_cairo_show_layout(cr, layout);
+  cairo_destroy(cr);
   displaying_textwindow = TRUE;
 
   /* print also on console */

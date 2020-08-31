@@ -32,9 +32,9 @@
 #define SELECT_DIR ".qiv-select"
 #define SLIDE_DELAY 3000 /* milliseconds */
 #define IMAGE_BG "black"
-#define STATUSBAR_BG "#FFB900"
+#define STATUSBAR_BG 0xFFB900
 #define STATUSBAR_FS 8  /* default fontsize if none is given */
-#define COMMENT_BG "#DDDDDD"
+#define COMMENT_BG 0xDDDDDD
 #define COMMENT_FS 20  /* default fontsize if none is given */
 #define ERROR_BG "#0000FF"
 #define DEFAULT_BRIGHTNESS 256
@@ -62,9 +62,6 @@ typedef struct _qiv_image {
   gint win_x, win_y, win_w, win_h, mon_id; /* window co-ordinates */
   gint orig_w, orig_h; /* Size of original image in pixels */
   GdkGC *bg_gc;     /* image window background */
-  GdkGC *text_gc;   /* statusbar text color */
-  GdkGC *status_gc; /* statusbar background */
-  GdkGC *comment_gc; /* comment background */
 
   /* These are used to work out how to redraw in fullscreen mode */
   gint win_ox, win_oy, win_ow, win_oh; /* coordinates currently drawn at */
@@ -109,9 +106,7 @@ extern GdkFont          *text_font;
 extern GdkColormap      *cmap;
 extern char             *image_bg_spec;
 extern GdkColor         image_bg;
-extern GdkColor         text_bg;
 extern GdkColor         error_bg;
-extern GdkColor         comment_bg;
 extern int              images;
 extern char             **image_names;
 extern int              image_idx;
@@ -215,6 +210,9 @@ extern void hide_cursor(qiv_image *q);
 extern void show_cursor(qiv_image *q);
 extern void setup_magnify(qiv_image *, qiv_mgl *); // [lc]
 extern void update_magnify(qiv_image *, qiv_mgl *,int, gint, gint); // [lc]
+static inline void set_cairo_color(cairo_t *cr, u_int32_t col) {
+  cairo_set_source_rgb(cr, (col >> 16)/256.0, ((col >> 8) & 0xff)/256.0, (col & 0xff)/256.0);
+}
 
 /* event.c */
 

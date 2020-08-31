@@ -290,8 +290,6 @@ void qiv_load_image(qiv_image *q)
 //    }
 }
 
-static gchar blank_cursor[1];
-
 static void setup_imlib_for_drawable(GdkDrawable * d)
 {
   imlib_context_set_dither(1); /* dither for depths < 24bpp */
@@ -328,7 +326,6 @@ static void setup_imlib_color_modifier(qiv_color_modifier q)
 static void setup_win(qiv_image *q)
 {
   GdkWindowAttr attr;
-  GdkPixmap *cursor_pixmap;
   static GList  icon_list = {NULL, NULL, NULL};
 
   destroy_image(q);
@@ -395,9 +392,7 @@ static void setup_win(qiv_image *q)
   if(icon_list.data==NULL)
   {
     icon_list.data = gdk_pixbuf_new_from_inline (-1, qiv_icon, FALSE, NULL);
-    cursor_pixmap = gdk_bitmap_create_from_data(q->win, blank_cursor, 1, 1);
-    invisible_cursor = gdk_cursor_new_from_pixmap(cursor_pixmap, cursor_pixmap,
-        &text_bg, &text_bg, 0, 0);
+    invisible_cursor = gdk_cursor_new(GDK_BLANK_CURSOR);
     cursor = visible_cursor = gdk_cursor_new(CURSOR);
   }
 
@@ -405,12 +400,7 @@ static void setup_win(qiv_image *q)
   gdk_window_set_cursor(q->win, cursor);
 
   q->bg_gc = gdk_gc_new(q->win);
-  q->text_gc = gdk_gc_new(q->win); /* black is default */
-  q->status_gc = gdk_gc_new(q->win);
-  q->comment_gc = gdk_gc_new(q->win);
   gdk_gc_set_foreground(q->bg_gc, &image_bg);
-  gdk_gc_set_foreground(q->status_gc, &text_bg);
-  gdk_gc_set_foreground(q->comment_gc, &comment_bg);
 
   setup_imlib_for_drawable(GDK_DRAWABLE(q->win));
 }
@@ -661,6 +651,7 @@ void update_image(qiv_image *q, int mode)
   double elapsed=0;
   struct timeval before, after;
   int i;
+  cairo_t *cr;
 
   if (q->error) {
     g_snprintf(q->win_title, sizeof q->win_title,
@@ -817,27 +808,39 @@ void update_image(qiv_image *q, int mode)
 #ifdef DEBUG
         g_print("*** print statusbar at (%d, %d)\n", MAX(2,q->win_w-q->text_w-10), MAX(2,q->win_h-q->text_h-10));
 #endif
-      gdk_draw_rectangle(q->win, q->bg_gc, 0,
-                         MAX(2,q->win_w-q->text_w-10), MAX(2,q->win_h-q->text_h-10),
-                         q->text_w+5, q->text_h+5);
-      gdk_draw_rectangle(q->win, q->status_gc, 1,
-                         MAX(3,q->win_w-q->text_w-9), MAX(3,q->win_h-q->text_h-9),
-                         q->text_w+4, q->text_h+4);
+      cr = gdk_cairo_create (q->win);
 
-      gdk_draw_layout (q->win, q->text_gc, MAX(5,q->win_w-q->text_w-7),  MAX(5,q->win_h-7-q->text_h), layout);
+      set_cairo_color(cr, 0);
+      cairo_rectangle(cr, MAX(2,q->win_w-q->text_w-10), MAX(2,q->win_h-q->text_h-10),  q->text_w+5, q->text_h+5);
+      cairo_fill (cr);
+
+      set_cairo_color(cr, STATUSBAR_BG);
+//      cairo_set_source_rgb (cr, 0xff/256.0, 0xb9/256.0, 0);
+      cairo_rectangle(cr, MAX(3,q->win_w-q->text_w-9), MAX(3,q->win_h-q->text_h-9),  q->text_w+3, q->text_h+3);
+      cairo_fill (cr);
+
+      set_cairo_color(cr, 0);
+      cairo_move_to (cr, MAX(5,q->win_w-q->text_w-7),  MAX(5,q->win_h-7-q->text_h));
+      pango_cairo_show_layout(cr, layout);
+
+      cairo_destroy (cr);
     }
 
     if(comment && comment_window) {
       /* draw comment */
-      gdk_draw_rectangle(q->win, q->bg_gc, 0,
-                         25, MAX(5,q->win_h-q->comment_h-30),
-                         q->comment_w+5, q->comment_h+5);
+      cr = gdk_cairo_create (q->win);
+      set_cairo_color(cr, 0);
+      cairo_rectangle(cr, 25, MAX(5,q->win_h-q->comment_h-29), q->comment_w+5, q->comment_h+5);
+      cairo_fill (cr);
+      set_cairo_color(cr, STATUSBAR_BG);
+      //cairo_set_source_rgb (cr, 0xdd/256.0, 0xdd/256.0, 0xdd/256.0);
+      cairo_rectangle(cr, 26, MAX(6,q->win_h-q->comment_h-28), q->comment_w+3, q->comment_h+3);
+      cairo_fill (cr);
+      set_cairo_color(cr, 0);
+      cairo_move_to (cr, 27, MAX(5,q->win_h - 26 - q->comment_h));
+      pango_cairo_show_layout(cr, layoutComment);
+      cairo_destroy (cr);
 
-      gdk_draw_rectangle(q->win, q->comment_gc, 1,
-                         26, MAX(6,q->win_h-q->comment_h-29),
-                         q->comment_w+4, q->comment_h+4);
-
-      gdk_draw_layout (q->win, q->text_gc, 27, MAX(5,q->win_h - 27 - q->comment_h), layoutComment);
     }
 
   } // if (!fullscreen)
@@ -848,24 +851,32 @@ void update_image(qiv_image *q, int mode)
     if (mode == FULL_REDRAW) {
       gdk_window_clear(q->win);
     } else {
-      if (q->win_x > q->win_ox)
-        gdk_draw_rectangle(q->win, q->bg_gc, 1,
-          q->win_ox, q->win_oy, q->win_x - q->win_ox, q->win_oh);
-      if (q->win_y > q->win_oy)
-        gdk_draw_rectangle(q->win, q->bg_gc, 1,
-          q->win_ox, q->win_oy, q->win_ow, q->win_y - q->win_oy);
-      if (q->win_x + q->win_w < q->win_ox + q->win_ow)
-        gdk_draw_rectangle(q->win, q->bg_gc, 1,
-          q->win_x + q->win_w, q->win_oy, q->win_ox + q->win_ow, q->win_oh);
-      if (q->win_y + q->win_h < q->win_oy + q->win_oh)
-        gdk_draw_rectangle(q->win, q->bg_gc, 1,
-          q->win_ox, q->win_y + q->win_h, q->win_ow, q->win_oy + q->win_oh);
+      cr = gdk_cairo_create (q->win);
+      set_cairo_color(cr, 0);
+      if (q->win_x > q->win_ox) {
+        cairo_rectangle(cr, q->win_ox, q->win_oy, q->win_x - q->win_ox, q->win_oh);
+        cairo_fill (cr);
+      }
+      if (q->win_y > q->win_oy) {
+        cairo_rectangle(cr, q->win_ox, q->win_oy, q->win_ow, q->win_y - q->win_oy);
+        cairo_fill (cr);
+      }
+      if (q->win_x + q->win_w < q->win_ox + q->win_ow) {
+        cairo_rectangle(cr, q->win_x + q->win_w, q->win_oy, q->win_ox + q->win_ow, q->win_oh);
+        cairo_fill(cr);
+      }
+      if (q->win_y + q->win_h < q->win_oy + q->win_oh) {
+        cairo_rectangle(cr, q->win_ox, q->win_y + q->win_h, q->win_ow, q->win_oy + q->win_oh);
+        cairo_fill(cr);
+      }
 
       if (q->statusbar_was_on && (!statusbar_fullscreen ||
-                                  q->text_ow > q->text_w || q->text_oh > q->text_h))
-        gdk_draw_rectangle(q->win, q->bg_gc, 1,
-            statusbar_x-q->text_ow-9, statusbar_y-q->text_oh-9,
-            q->text_ow+4, q->text_oh+4);
+                                  q->text_ow > q->text_w || q->text_oh > q->text_h)) {
+        cairo_rectangle(cr, statusbar_x-q->text_ow-9, statusbar_y-q->text_oh-9, 
+                            q->text_ow+4, q->text_oh+4);
+        cairo_fill(cr);
+      }
+      cairo_destroy(cr);
     }
 
     /* remove or set transparency mask */
@@ -888,26 +899,38 @@ void update_image(qiv_image *q, int mode)
                         q->win_x, q->win_y, q->win_w, q->win_h);
 
     if (statusbar_fullscreen) {
-        gdk_draw_rectangle(q->win, q->bg_gc, 0,
-          statusbar_x-q->text_w-10, statusbar_y-q->text_h-10, q->text_w+5, q->text_h+5);
+      cr = gdk_cairo_create (q->win);
+      set_cairo_color(cr, 0);
+      cairo_rectangle(cr, statusbar_x-q->text_w-10, statusbar_y-q->text_h-10, q->text_w+5, q->text_h+5);
+      cairo_fill(cr);
 
-        gdk_draw_rectangle(q->win, q->status_gc, 1,
-          statusbar_x-q->text_w-9, statusbar_y-q->text_h-9, q->text_w+4, q->text_h+4);
+      set_cairo_color(cr, STATUSBAR_BG);
+      cairo_rectangle(cr,statusbar_x-q->text_w-9, statusbar_y-q->text_h-9, q->text_w+3, q->text_h+3);
+      cairo_fill(cr);
 
-        gdk_draw_layout (q->win, q->text_gc, statusbar_x-q->text_w-7, statusbar_y-7-q->text_h, layout);
+      set_cairo_color(cr, 0);
+      cairo_move_to(cr, statusbar_x-q->text_w-7, statusbar_y-7-q->text_h);
+      pango_cairo_show_layout(cr, layout);
+      cairo_destroy (cr);
     }
 
     if(comment && comment_window) {
       /* draw comment */
-      gdk_draw_rectangle(q->win, q->bg_gc, 0,
-                         25, statusbar_y - q->comment_h - 30,
+      cr = gdk_cairo_create (q->win);
+      set_cairo_color(cr, 0);
+      cairo_rectangle(cr, 25, statusbar_y - q->comment_h - 30,
                          q->comment_w + 5, q->comment_h + 5);
+      cairo_fill(cr);
 
-      gdk_draw_rectangle(q->win, q->comment_gc, 1,
-                         26, statusbar_y - q->comment_h - 29,
-                         q->comment_w + 4, q->comment_h + 4);
+      set_cairo_color(cr, COMMENT_BG);
+      cairo_rectangle(cr, 26, statusbar_y - q->comment_h - 29,
+                         q->comment_w + 3, q->comment_h + 3);
+      cairo_fill(cr);
 
-      gdk_draw_layout (q->win, q->text_gc, 27, statusbar_y - 27 - q->comment_h, layoutComment);
+      set_cairo_color(cr, 0);
+      cairo_move_to (cr,  27, statusbar_y - 27 - q->comment_h);
+      pango_cairo_show_layout(cr, layoutComment);
+      cairo_destroy (cr);
     }
 
     q->win_ox = q->win_x;
@@ -945,16 +968,10 @@ void destroy_image(qiv_image *q)
   }
   if (q->win) g_object_unref(q->win);
   if (q->bg_gc) g_object_unref(q->bg_gc);
-  if (q->text_gc) g_object_unref(q->text_gc);
-  if (q->status_gc) g_object_unref(q->status_gc);
-  if (q->comment_gc) g_object_unref(q->comment_gc);
 
   q->p=NULL;
   q->win=NULL;
   q->bg_gc=NULL;
-  q->text_gc=NULL;
-  q->status_gc=NULL;
-  q->comment_gc=NULL;
 }
 
 void setup_magnify(qiv_image *q, qiv_mgl *m)

@@ -164,9 +164,7 @@ int main(int argc, char **argv)
 
   /* get colors */
 
-  color_alloc(STATUSBAR_BG, &text_bg);
   color_alloc(ERROR_BG, &error_bg);
-  color_alloc(COMMENT_BG, &comment_bg);
   color_alloc(image_bg_spec, &image_bg);
 
   /* Display first image first, except in random mode */
