@@ -210,10 +210,10 @@ qiv \-\-bg_color 0000FF \-\-root image.png
 qiv \-\-bg_color blue \-\-root image.png
 .SH KEYS
 .EX
-space/left mouse/wheel down        next picture
-backspace/right mouse/wheel up     previous picture
-PgDn                               5 pictures forward
-PgUp                               5 pictures backward
+space/left mouse/wheel right       next picture
+backspace/right mouse/wheel left   previous picture
+PgDn/wheel down                    5 pictures forward
+PgUp/wheel up                      5 pictures backward
 q/ESC/middle mouse                 exit
 
 0-9                 run 'qiv-command <key> <current-img>'
@@ -224,8 +224,8 @@ a/A                 copy picture to .qiv-select
 d/D/del             move picture to .qiv-trash (-R disables this feature)
                     (if started with --trashbin picture is moved to users trash bin)
 u                   undelete the previously trashed image (not working if --trashbin is used)
-+/=/wheel r/btn fwd zoom in (10%)
--/wheel l/btn back  zoom out (10%)
++/=/mouse btn 9     zoom in (+10% / +50% if above 100%)
+-/mouse btn 8       zoom out (10%)
 e                   center mode on/off
 f                   fullscreen mode on/off
 m                   scale to screen size on/off
@@ -259,8 +259,8 @@ y                  tile image on background
 z                  stretch image on background
 ,                  grab on/off
 <                  turn on/off magnifying window
-arrow keys                 move image (in fullscreen mode)
-arrow keys+Shift           move image faster (in fullscreen mode)
+arrow keys/wheel           move image (in fullscreen mode)
+arrow keys/wheel+Shift     move image faster (in fullscreen mode)
 NumPad-arrow keys+NumLock  move image faster (in fullscreen mode)
 .EE
 .SH MOUSE CONTROLS
@@ -269,10 +269,9 @@ Button 1                            next picture
 Button 1 (hold down) & Mouse-Move   moving picture
 Button 2                            quit
 Button 3                            previous picture
-Wheel Up                            next picture
-Wheel Dn                            previous picture
-Wheel Left/Button back              zoom out (10%)
-Wheel Right/Button forward          zoom in (10%)
+Wheel Up/Dn                         move image vertically
+Wheel Left/Right                    move image horizontally
+Extra mouse buttons (8,9)           zoom out/in (10%)
 .EE
 .SH DELETING
 qiv doesn't actually delete files. It creates a directory named ".qiv-trash"

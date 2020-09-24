@@ -490,7 +490,13 @@ void zoom_in(qiv_image *q)
 
   maxpect = scale_down = 0;
 
-  zoom_factor++;
+  // zoom in faster if above 100%
+  if (zoom_factor < 0) {
+    zoom_factor++;
+  } else {
+    zoom_factor += 5;
+  }
+
   w_old = q->win_w;
   h_old = q->win_h;
   q->win_w = (gint)(q->orig_w * (1 + zoom_factor * 0.1));

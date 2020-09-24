@@ -300,7 +300,7 @@ void qiv_handle_event(GdkEvent *ev, gpointer data)
     case GDK_BUTTON_RELEASE:
       exit_slideshow = TRUE;
       switch (ev->button.button) {
-        /* [tw]: I think buttons 4-7 don't work in GDK-2.0 as button events,
+        /* [tw]: buttons 4-7 don't work in GDK-2.0 as button events,
          *       they are now GDK_SCROLL events */
         case 1:        /* left button pressed */
           displaying_textwindow = FALSE;
@@ -320,8 +320,6 @@ void qiv_handle_event(GdkEvent *ev, gpointer data)
             }
             q->drag = 0;
           }
-        case 5:        /* scroll wheel down emulated by button 5 */
-          displaying_textwindow = FALSE;
           goto next_image;
         case 8:
           displaying_textwindow = FALSE;
@@ -335,7 +333,6 @@ void qiv_handle_event(GdkEvent *ev, gpointer data)
           qiv_exit(0);
           break;
         case 3:        /* right button pressed */
-        case 4:        /* scroll wheel up emulated by button 4 */
           displaying_textwindow = FALSE;
           goto previous_image;
           break;
@@ -343,19 +340,80 @@ void qiv_handle_event(GdkEvent *ev, gpointer data)
       break;
 
     case GDK_SCROLL:
+      displaying_textwindow = FALSE;
       switch (ev->scroll.direction) {
         case GDK_SCROLL_UP:
-          displaying_textwindow = FALSE;
-	  goto previous_image;
+          if (fullscreen) {
+            if (ev->key.state & GDK_SHIFT_MASK) {
+              move_step = (MIN(monitor[q->mon_id].height, q->win_h) / STEP);
+            } else {
+              move_step = (q->win_h / 100);
+            }
+            if (move_step < 10)
+              move_step = 10;
+
+            qiv_drag_image(q, q->win_x, q->win_y + move_step, "(Moving down)", "(Cannot move further down)");
+          } else {
+            snprintf(infotext, sizeof infotext, "(5 pictures back)");
+            next_image(-5);
+            if(magnify && !fullscreen)    gdk_window_hide(magnify_img.win); // [lc]
+            qiv_load_image(q);
+          }
+	  break;
         case GDK_SCROLL_DOWN:
-          displaying_textwindow = FALSE;
-	  goto next_image;
+          if (fullscreen) {
+            if (ev->key.state & GDK_SHIFT_MASK) {
+              move_step = (MIN(monitor[q->mon_id].height, q->win_h) / STEP);
+            } else {
+              move_step = (q->win_h / 100);
+            }
+            if (move_step < 10)
+              move_step = 10;
+
+            qiv_drag_image(q, q->win_x, q->win_y - move_step, "(Moving up)", "(Cannot move further up)");
+          } else {
+            snprintf(infotext, sizeof infotext, "(5 pictures forward)");
+            next_image(5);
+            if(magnify && !fullscreen)    gdk_window_hide(magnify_img.win); // [lc]
+            qiv_load_image(q);
+          }
+	  break;
         case GDK_SCROLL_LEFT:
-          displaying_textwindow = FALSE;
-          goto zoom_out;
+          if (fullscreen) {
+            if (ev->key.state & GDK_SHIFT_MASK) {
+              move_step = (MIN(monitor[q->mon_id].width, q->win_w) / STEP);
+            } else {
+              move_step = (q->win_w / 100);
+            }
+            if (move_step < 10)
+              move_step = 10;
+
+            qiv_drag_image(q, q->win_x + move_step, q->win_y, "(Moving right)", "(Cannot move further right)");
+          } else {
+            snprintf(infotext, sizeof infotext, "(Previous picture)");
+            next_image(-1);
+            if(magnify && !fullscreen)    gdk_window_hide(magnify_img.win); // [lc]
+            qiv_load_image(q);
+          }
+	  break;
         case GDK_SCROLL_RIGHT:
-          displaying_textwindow = FALSE;
-          goto zoom_in;
+          if (fullscreen) {
+            if (ev->key.state & GDK_SHIFT_MASK) {
+              move_step = (MIN(monitor[q->mon_id].width, q->win_w) / STEP);
+            } else {
+              move_step = (q->win_w / 100);
+            }
+            if (move_step < 10)
+              move_step = 10;
+
+            qiv_drag_image(q, q->win_x - move_step, q->win_y, "(Moving left)", "(Cannot move further left)");
+          } else {
+            snprintf(infotext, sizeof infotext, "(Next picture)");
+            next_image(1);
+            if(magnify && !fullscreen)    gdk_window_hide(magnify_img.win); // [lc]
+            qiv_load_image(q);
+          }
+	  break;
         default:
 	  break;
       }
@@ -627,8 +685,12 @@ void qiv_handle_event(GdkEvent *ev, gpointer data)
 
               qiv_drag_image(q, q->win_x + move_step, q->win_y, "(Moving right)", "(Cannot move further right)");
             } else {
-              snprintf(infotext, sizeof infotext, "(Moving works only in fullscreen mode)");
-              fprintf(stdout, "qiv: Moving works only in fullscreen mode\n");
+//              snprintf(infotext, sizeof infotext, "(Moving works only in fullscreen mode)");
+//              fprintf(stdout, "qiv: Moving works only in fullscreen mode\n");
+              snprintf(infotext, sizeof infotext, "(Previous picture)");
+              next_image(-1);
+              if(magnify && !fullscreen)    gdk_window_hide(magnify_img.win); // [lc]
+              qiv_load_image(q);
             }
             break;
 
@@ -648,8 +710,12 @@ void qiv_handle_event(GdkEvent *ev, gpointer data)
 
               qiv_drag_image(q, q->win_x - move_step, q->win_y, "(Moving left)", "(Cannot move further left)");
             } else {
-              snprintf(infotext, sizeof infotext, "(Moving works only in fullscreen mode)");
-              fprintf(stdout, "qiv: Moving works only in fullscreen mode\n");
+//              snprintf(infotext, sizeof infotext, "(Moving works only in fullscreen mode)");
+//              fprintf(stdout, "qiv: Moving works only in fullscreen mode\n");
+              snprintf(infotext, sizeof infotext, "(Next picture)");
+              next_image(1);
+              if(magnify && !fullscreen)    gdk_window_hide(magnify_img.win); // [lc]
+              qiv_load_image(q);
             }
             break;
 
