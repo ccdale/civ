@@ -608,7 +608,7 @@ int get_random(int replace, int num, int direction)
 
       for (n=0;n<num;n++)   /* simple insertion sort, fine for num small */
 	{
-	  p=(int)(((float)rand()/RAND_MAX) * (num-n)) + n ; /* n <= p < num */
+	  p=(int)(((float)rand()/(float)RAND_MAX) * (num-n)) + n ; /* n <= p < num */
 	  q=rindices[n];
 	  rindices[n]=rindices[p]; /* Switch the two numbers to make random order */
 	  rindices[p]=q;

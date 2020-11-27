@@ -36,6 +36,7 @@ Authors:
 
 2.3.3pre
 ========
+  27.11.2020        [tw] fix wrong man path, fix clang-10 compiler warning, include debian #969338
   09.09.2020        [as] zoom in faster (+50% instead of +10%) if above 100%
   09.09.2020        [as] redefined GDK_SCROLL events to move image in fullscreen
   30.08.2020        [tw] replace deprecated gdk_draw functions with cairo functions

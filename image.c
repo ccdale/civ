@@ -821,7 +821,6 @@ void update_image(qiv_image *q, int mode)
       cairo_fill (cr);
 
       set_cairo_color(cr, STATUSBAR_BG);
-//      cairo_set_source_rgb (cr, 0xff/256.0, 0xb9/256.0, 0);
       cairo_rectangle(cr, MAX(3,q->win_w-q->text_w-9), MAX(3,q->win_h-q->text_h-9),  q->text_w+3, q->text_h+3);
       cairo_fill (cr);
 
@@ -839,7 +838,6 @@ void update_image(qiv_image *q, int mode)
       cairo_rectangle(cr, 25, MAX(5,q->win_h-q->comment_h-29), q->comment_w+5, q->comment_h+5);
       cairo_fill (cr);
       set_cairo_color(cr, STATUSBAR_BG);
-      //cairo_set_source_rgb (cr, 0xdd/256.0, 0xdd/256.0, 0xdd/256.0);
       cairo_rectangle(cr, 26, MAX(6,q->win_h-q->comment_h-28), q->comment_w+3, q->comment_h+3);
       cairo_fill (cr);
       set_cairo_color(cr, 0);
