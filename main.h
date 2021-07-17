@@ -197,6 +197,9 @@ const char *image_extensions[] = {
 #ifdef EXTN_SVG
     ".svg",
 #endif
+#ifdef EXTN_WEBP
+    ".webp",
+#endif
     NULL
 };
 
@@ -235,6 +238,9 @@ const char *image_magic[] = {
 #endif
 #ifdef EXTN_ICO
   "MS Windows icon resource",
+#endif
+#ifdef EXTN_WEBP
+  "RIFF (little-endian) data, Web/P image",
 #endif
  NULL
 };

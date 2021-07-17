@@ -25,7 +25,7 @@ static struct timeval load_before, load_after;
 static double load_elapsed;
 static GdkCursor *cursor, *visible_cursor, *invisible_cursor;
 
-Imlib_Image im_from_pixbuf_loader(char * image_name, int * has_alpha)
+Imlib_Image im_from_pixbuf_loader(char * image_name, int * has_alpha, GError ** err)
 {
   GError    *error=NULL;
   GdkPixbuf *pixbuf_ori;
@@ -47,9 +47,7 @@ Imlib_Image im_from_pixbuf_loader(char * image_name, int * has_alpha)
   pixbuf_ori = gdk_pixbuf_new_from_file(image_name, &error);
   if (error != NULL)
   {
-    /* Report error to user, and free error */
-    fprintf(stderr, "Unable to read file: %s\n", error->message);
-    g_error_free (error);
+    *err=error;
   }
   else
   {
@@ -192,10 +190,37 @@ Imlib_Image im_from_pixbuf_loader(char * image_name, int * has_alpha)
   return im;
 }
 
+// small wrapper around pixbuf and imlib loader
+Imlib_Image load_image(char* image_name, int* has_alpha)
+{
+  Imlib_Image * im = NULL;
+  GError * error = NULL;
+
+  // try gdk_pixbuf for loading first
+  im = im_from_pixbuf_loader(image_name, has_alpha, &error);
+
+  if(!im)
+  {
+    // imlib as fallback
+    im = imlib_load_image(image_name);
+  }
+
+  if(!im && error != NULL)
+  {
+    // Report GDK error to user if imlib failed, too
+    fprintf(stderr, "Unable to read file: %s\n", error->message);
+  }
+  if(error != NULL)
+  {
+    // free error
+    g_error_free (error);
+  }
+  return im;
+}
+
 /*
  *    Load & display image
  */
-
 void qiv_load_image(qiv_image *q)
 {
   struct stat statbuf;
@@ -217,11 +242,7 @@ void qiv_load_image(qiv_image *q)
   g_print("loading %s\n",image_name);
 #endif
 
-  /* use gdk_pixbuf for loading
-  im = imlib_load_image( (char*)image_name );
-  */
-
-  im = im_from_pixbuf_loader( (char*)image_name, &has_alpha);
+  im = load_image((char*)image_name, &has_alpha);
 
   if (!im) { /* error */
     q->error = 1;
@@ -578,7 +599,7 @@ void reload_image(qiv_image *q)
 
   imlib_image_set_changes_on_disk();
 
-  im = im_from_pixbuf_loader(image_names[image_idx], &has_alpha);
+  im = load_image(image_names[image_idx], &has_alpha);
 
   if (!im && watch_file)
     return;
