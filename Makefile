@@ -21,10 +21,11 @@ CENTER = 1
 FILTER = 1
 
 # This sets the file extentions to filter on (other file types will be
-# skipped.) It should reflect whatever is compiled into imlib.
+# skipped.) It should reflect whatever can be loaded via gdk-pixbuf-loader
+# or is compiled into imlib.
 # The latest version of imlib has removed imagemagick fallback support,
 # so some extensions (XBM TGA) have been removed.
-EXTNS = GIF TIFF XPM PNG PPM PNM PGM PCX BMP EIM JPEG SVG WMF ICO WEBP
+EXTNS = GIF TIFF XPM PNG PPM PNM PGM PCX BMP EIM JPEG SVG WMF ICO WEBP HEIF
 
 # Comment this line out if your system doesn't have getopt_long().
 GETOPT_LONG = -DHAVE_GETOPT_LONG

@@ -200,6 +200,9 @@ const char *image_extensions[] = {
 #ifdef EXTN_WEBP
     ".webp",
 #endif
+#ifdef EXTN_HEIF
+    ".heic", ".heif",
+#endif
     NULL
 };
 
@@ -241,6 +244,9 @@ const char *image_magic[] = {
 #endif
 #ifdef EXTN_WEBP
   "RIFF (little-endian) data, Web/P image",
+#endif
+#ifdef EXTN_HEIF
+  "ISO Media, HEIF Image",
 #endif
  NULL
 };

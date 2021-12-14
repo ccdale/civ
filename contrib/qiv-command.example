@@ -20,7 +20,7 @@
 #
 # some examples by Andy Spiegl <qiv.andy@spiegl.de>
 # Created:     2002-05-12
-# Last change: 2010-12-28
+# Last change: 2021-12-14
 #
 # more examples (renaming, jpg comments) by Clint Pachl <pachl@ecentryx.com>
 #
@@ -64,10 +64,14 @@ case "$pressed_key" in
     ;;
 
 
-  1|2|3|4|5)
+  1|2|3|4)
     echo -ne "$pressed_key was pushed.\nStart your own programs by editing the\n\"$0\" file!";
     ;;
 
+  5)
+    # Open picture for editing with gimp. Send stdout/stderr to /dev/null, otherwise qiv will wait for gimp to end.
+    gimp "$filename" > /dev/null 2>&1 &
+    ;;
   6)
     # Modify comment header. Fire up an xterm running EDITOR to edit comment.
     #xterm -e jhead -ce "$filename"
