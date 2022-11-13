@@ -36,6 +36,8 @@
 #define STATUSBAR_FS 8  /* default fontsize if none is given */
 #define COMMENT_BG 0xDDDDDD
 #define COMMENT_FS 20  /* default fontsize if none is given */
+#define ARTIST_BG 0xBBBBBB
+#define ARTIST_FS 10  /* default fontsize if none is given */
 #define ERROR_BG "#0000FF"
 #define DEFAULT_BRIGHTNESS 256
 #define DEFAULT_CONTRAST 256
@@ -75,6 +77,7 @@ typedef struct _qiv_image {
   gchar win_title[BUF_LEN];
   gint text_len, text_w, text_h;
   gint comment_w, comment_h;
+  gint artist_w, artist_h;
 } qiv_image;
 
 typedef struct _qiv_mgl {
@@ -122,6 +125,10 @@ extern PangoLayout     *layoutComment;
 extern PangoFontDescription *fontdescComment;
 extern PangoFontMetrics *metricsComment;
 extern char             *comment;
+extern PangoLayout     *layoutArtist;
+extern PangoFontDescription *fontdescArtist;
+extern PangoFontMetrics *metricsArtist;
+extern char             *artist;
 extern gint             jpeg_prog;
 extern off_t            file_size;
 
@@ -140,6 +147,7 @@ extern int     maxpect;
 extern int     statusbar_fullscreen;
 extern int     statusbar_window;
 extern int     comment_window;
+extern int     artist_window;
 extern int     slide;
 extern int     scale_down;
 extern int     recursive;
@@ -162,6 +170,7 @@ extern int     autorotate;
 extern int     rotation;
 extern int     vikeys;
 extern int     trashbin;
+extern char    *artist_ignore;
 
 extern const char   *helpstrs[], **helpkeys, *image_extensions[];
 
@@ -246,6 +255,7 @@ extern int rreadfile(const char *);
 extern int find_image(int images, char **image_names, char *name);
 #ifdef HAVE_EXIF
 extern char **get_exif_values(char *filename);
+extern char *get_exif_artist(char *filename);
 #endif
 void dpms_check();
 void dpms_enable();

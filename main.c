@@ -143,17 +143,29 @@ int main(int argc, char **argv)
   metrics = pango_context_get_metrics (gdk_pango_context_get(), fontdesc, NULL);
   pango_layout_set_font_description (layout, fontdesc);
 
- /* jpeg comment with pango */
+  /* jpeg comment with pango */
   layoutComment = pango_layout_new(gdk_pango_context_get());
   fontdescComment = pango_font_description_from_string (COMMENT_FONT);
 
-  /* set fontsize to 8 if no fontsize is given */
+  /* set default fontsize if no fontsize is given */
   if(!pango_font_description_get_size(fontdescComment))
   {
     pango_font_description_set_size(fontdescComment,  PANGO_SCALE * COMMENT_FS);
   }
   metricsComment = pango_context_get_metrics (gdk_pango_context_get(), fontdescComment, NULL);
   pango_layout_set_font_description (layoutComment, fontdescComment);
+
+  /* show artist name with pango */
+  layoutArtist = pango_layout_new(gdk_pango_context_get());
+  fontdescArtist = pango_font_description_from_string (ARTIST_FONT);
+
+  /* set default fontsize if no fontsize is given */
+  if(!pango_font_description_get_size(fontdescArtist))
+  {
+    pango_font_description_set_size(fontdescArtist,  PANGO_SCALE * ARTIST_FS);
+  }
+  metricsArtist = pango_context_get_metrics (gdk_pango_context_get(), fontdescArtist, NULL);
+  pango_layout_set_font_description (layoutArtist, fontdescArtist);
 
   max_rand_num = images;
 

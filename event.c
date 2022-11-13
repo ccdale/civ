@@ -655,6 +655,16 @@ void qiv_handle_event(GdkEvent *ev, gpointer data)
             update_image(q, MIN_REDRAW);
             break;
 
+            /* artist name on/off  */
+
+          case 'A':
+            exit_slideshow = FALSE;
+            artist_window ^= 1;
+            snprintf(infotext, sizeof infotext, artist_window ?
+                     "(Artist: on)" : "(Artist: off)");
+            update_image(q, MIN_REDRAW);
+            break;
+
             /* Slide show on/off */
 
           case 's':
@@ -1152,7 +1162,6 @@ void qiv_handle_event(GdkEvent *ev, gpointer data)
           case '7':
           case '8':
           case '9':
-          case 'A':
           case 'D':
 #ifndef HAVE_EXIF
           case 'E':

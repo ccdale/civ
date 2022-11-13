@@ -22,6 +22,7 @@ qiv_deletedfile *deleted_files;
 int		delete_idx;
 char    select_dir[FILENAME_LEN];
 char    *comment=NULL;
+char    *artist=NULL;
 gint    jpeg_prog=0;
 off_t   file_size;
 
@@ -32,6 +33,9 @@ PangoFontDescription *fontdesc;
 PangoLayout     *layoutComment;
 PangoFontMetrics *metricsComment;
 PangoFontDescription *fontdescComment;
+PangoLayout     *layoutArtist;
+PangoFontMetrics *metricsArtist;
+PangoFontDescription *fontdescArtist;
 
 /* Options and such */
 
@@ -50,6 +54,7 @@ int	maxpect; /* TRUE if autozoom (fit-to-screen) mode */
 int	statusbar_fullscreen = 1; /* TRUE if statusbar in fullscreen is turned on (default) */
 int	statusbar_window = 0; /* FALSE if statusbar in window is turned off (default) */
 int	comment_window = 0; /* FALSE if comment in window is turned off (default) */
+int	artist_window = 0; /* FALSE if artist info in window is turned off (default) */
 int	slide; /* 1=slide show running */
 int	scale_down; /* resize down if image x/y > screen */
 int	recursive; /* descend recursively */
@@ -72,6 +77,7 @@ int autorotate = 1; /* autorotate JPEGs according to EXIF tag */
 int rotation = 0; /* rotation x degrees clockwise, 1=90degrees 2=180degrees 3=270degrees */
 int vikeys = 0; /* option to give us some vi-like keys (for movement) */
 int trashbin = 0; /* option to use users trash bin instead of local .qiv_trash when deleting image */
+char *artist_ignore = NULL; /* option to NOT show artist info if it is equal to this string */
 
 #ifdef SUPPORT_LCMS
 const char* source_profile = NULL;
@@ -99,7 +105,8 @@ const char *helpstrs[] =
     "^<string><return>    Run 'qiv-command ^<string> <current-img>'",
     "?/F1                 show keys (in fullscreen mode)",
     "F11/F12              in/decrease slideshow delay (1 second)",
-    "a/A                  copy current image to .qiv-select",
+    "a                    copy current image to .qiv-select",
+    "A                    artist (author) info on/off",
     "d/D/del              move picture to .qiv-trash (to trash bin with --trashbin option)",
     "u                    undelete the previously trashed image",
     "+/=/mouse btn 9      zoom in (10% / +50% if above 100%)",

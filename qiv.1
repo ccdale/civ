@@ -43,7 +43,7 @@ Open qiv window on display \fIdisp\fR.
 .B \-F, \-\-file \fIfile | stdin\fB
 Read file names from \fIfile\fR or \fIstdin\fR, one name per line. This option can be
 specified multiple times to read from several files, and will not
-affect other file names passed on the command-line.
+affect other file names passed on the command line.
 .TP
 .B \-u, \-\-recursivedir
 Change the behavior of qiv to recursively descend into the directories given
@@ -99,7 +99,13 @@ Disable statusbar.
 Enable statusbar.
 .TP
 .B \-J, \-\-showJPEGcomments
-Enable display of comment lines (in JPEG images).
+Enable display of JPEG comments.
+.TP
+.B \-E, \-\-showArtistName
+Enable display of artist (author) name (in JPEG images).
+.TP
+.B \-\-artist_ignore STRING
+Do NOT show artist name if it is equal to this string */
 .TP
 .B \-p, \-\-transparency
 Enable transparency for transparent images.
@@ -220,7 +226,8 @@ q/ESC/middle mouse                 exit
 ^\fI...\fR<return>        run 'qiv-command ^\fI...\fR <current-img>' where \fI...\fR can be any string
 ?/F1                show keys
 F11/F12             in/decrease slideshow delay (1 second)
-a/A                 copy picture to .qiv-select
+a                   copy picture to .qiv-select
+A                   artist (author) info on/off
 d/D/del             move picture to .qiv-trash (-R disables this feature)
                     (if started with --trashbin picture is moved to users trash bin)
 u                   undelete the previously trashed image (not working if --trashbin is used)

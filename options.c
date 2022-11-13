@@ -1,6 +1,6 @@
 /*
   Module       : options.c
-  Purpose      : Read and evaluate commandline options
+  Purpose      : Read and evaluate command line options
   More         : see qiv README
   Homepage     : http://qiv.spiegl.de/
   Original     : http://www.klografx.net/qiv/
@@ -26,8 +26,9 @@ extern int optind, opterr, optopt;
 /* put longopt-only options to non ascii values */
 #define LONGOPT_VIKEYS   256
 #define LONGOPT_TRASHBIN 257
+#define LONGOPT_ARTISTIGNORE 258  /* do NOT show artist name if it is this string */
 
-static char *short_options = "ab:c:Cd:efg:hilLmno:pq:rstuvw:xyzA:BDF:GIJKMNPRSTW:X:Y:Z:";
+static char *short_options = "ab:c:Cd:eEfg:hilLmno:pq:rstuvw:xyzA:BDF:GIJKMNPRSTW:X:Y:Z:";
 static struct option long_options[] =
 {
     {"do_grab",          0, NULL, 'a'},
@@ -61,6 +62,7 @@ static struct option long_options[] =
     {"browse",           0, NULL, 'B'},
     {"cycle",            0, NULL, 'C'},
     {"no_sort",          0, NULL, 'D'},
+    {"showArtistName"  , 0, NULL, 'E'},
     {"file",             1, NULL, 'F'},
     {"disable_grab",     0, NULL, 'G'},
     {"statusbar",        0, NULL, 'I'},
@@ -80,6 +82,7 @@ static struct option long_options[] =
 #endif
     {"trashbin",         0, NULL, LONGOPT_TRASHBIN},
     {"vikeys",           0, NULL, LONGOPT_VIKEYS},
+    {"artist_ignore",    1, NULL, LONGOPT_ARTISTIGNORE},
     {0,                  0, NULL, 0}
 };
 
@@ -313,6 +316,8 @@ void options_read(int argc, char **argv, qiv_image *q)
                 break;
             case 'D': need_sort = 0;
                 break;
+            case 'E': artist_window=1;
+                break;
             case 'F': if(rreadfile(optarg) < 0) {
                   g_print("Error: %s could not be opened: %s.\n",optarg, strerror(errno));
                   gdk_exit(1);
@@ -354,8 +359,12 @@ void options_read(int argc, char **argv, qiv_image *q)
             case LONGOPT_TRASHBIN:
                 trashbin=1;
                 break;
-            case LONGOPT_VIKEYS: vikeys=1;
-              break;
+            case LONGOPT_VIKEYS:
+                vikeys=1;
+                break;
+            case LONGOPT_ARTISTIGNORE:
+                artist_ignore=optarg;
+                break;
             case 0:
             case '?': usage(argv[0], 1);
                       gdk_exit(0);

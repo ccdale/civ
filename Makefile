@@ -9,6 +9,7 @@ PREFIX = /usr/local
 # Fonts to use for statusbar and comments
 STATUSBAR_FONT = "Monospace 9"
 COMMENT_FONT = "Monospace 20"
+ARTIST_FONT = "Monospace 10"
 
 # Cursor to use on qiv windows - see
 # /usr/X11R6/include/X11/cursorfont.h for more choices.
@@ -83,6 +84,7 @@ DEFINES   = $(patsubst %,-DEXTN_%, $(EXTNS)) \
             $(GETOPT_LONG) \
             -DSTATUSBAR_FONT='$(STATUSBAR_FONT)' \
             -DCOMMENT_FONT='$(COMMENT_FONT)' \
+            -DARTIST_FONT='$(ARTIST_FONT)' \
             -DCENTER=$(CENTER) \
             -DFILTER=$(FILTER) \
             -DCURSOR=$(CURSOR) \

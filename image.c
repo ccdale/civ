@@ -186,6 +186,11 @@ Imlib_Image im_from_pixbuf_loader(char * image_name, int * has_alpha, GError ** 
       g_object_unref(pixbuf);
     }
     g_object_unref(pixbuf_ori);
+
+#ifdef HAVE_EXIF
+    artist = get_exif_artist(image_name);
+    //printf("DEBUG: Artist: %s\n", artist);
+#endif
   }
   return im;
 }
@@ -791,6 +796,11 @@ void update_image(qiv_image *q, int mode)
     pango_layout_get_pixel_size (layoutComment, &(q->comment_w), &(q->comment_h));
   }
 
+  if(artist && artist_window && strcmp(artist, artist_ignore)) {
+    pango_layout_set_text(layoutArtist, artist, -1);
+    pango_layout_get_pixel_size (layoutArtist, &(q->artist_w), &(q->artist_h));
+  }
+
   if (!fullscreen) {
     GdkGeometry geometry = {
       .min_width = q->win_w,
@@ -858,14 +868,28 @@ void update_image(qiv_image *q, int mode)
       set_cairo_color(cr, 0);
       cairo_rectangle(cr, 25, MAX(5,q->win_h-q->comment_h-29), q->comment_w+5, q->comment_h+5);
       cairo_fill (cr);
-      set_cairo_color(cr, STATUSBAR_BG);
+      set_cairo_color(cr, COMMENT_BG);
       cairo_rectangle(cr, 26, MAX(6,q->win_h-q->comment_h-28), q->comment_w+3, q->comment_h+3);
       cairo_fill (cr);
       set_cairo_color(cr, 0);
       cairo_move_to (cr, 27, MAX(5,q->win_h - 26 - q->comment_h));
       pango_cairo_show_layout(cr, layoutComment);
       cairo_destroy (cr);
+    }
 
+    if(artist && artist_window && strcmp(artist, artist_ignore)) {
+      /* draw artist name in top left corner */
+      cr = gdk_cairo_create (q->win);
+      set_cairo_color(cr, 0);
+      cairo_rectangle(cr, 15, 15, q->artist_w+5, q->artist_h+5);
+      cairo_fill (cr);
+      set_cairo_color(cr, ARTIST_BG);
+      cairo_rectangle(cr, 16, 16, q->artist_w+3, q->artist_h+3);
+      cairo_fill (cr);
+      set_cairo_color(cr, 0);
+      cairo_move_to (cr, 17, 17);
+      pango_cairo_show_layout(cr, layoutArtist);
+      cairo_destroy (cr);
     }
 
   } // if (!fullscreen)
@@ -897,7 +921,7 @@ void update_image(qiv_image *q, int mode)
 
       if (q->statusbar_was_on && (!statusbar_fullscreen ||
                                   q->text_ow > q->text_w || q->text_oh > q->text_h)) {
-        cairo_rectangle(cr, statusbar_x-q->text_ow-9, statusbar_y-q->text_oh-9, 
+        cairo_rectangle(cr, statusbar_x-q->text_ow-9, statusbar_y-q->text_oh-9,
                             q->text_ow+4, q->text_oh+4);
         cairo_fill(cr);
       }
@@ -955,6 +979,23 @@ void update_image(qiv_image *q, int mode)
       set_cairo_color(cr, 0);
       cairo_move_to (cr,  27, statusbar_y - 27 - q->comment_h);
       pango_cairo_show_layout(cr, layoutComment);
+      cairo_destroy (cr);
+    }
+
+    if(artist && artist_window && strcmp(artist, artist_ignore)) {
+      /* draw artist name in top left corner*/
+      cr = gdk_cairo_create (q->win);
+      set_cairo_color(cr, 0);
+      cairo_rectangle(cr, 15, 15, q->artist_w + 5, q->artist_h + 5);
+      cairo_fill(cr);
+
+      set_cairo_color(cr, ARTIST_BG);
+      cairo_rectangle(cr, 16, 16, q->artist_w + 3, q->artist_h + 3);
+      cairo_fill(cr);
+
+      set_cairo_color(cr, 0);
+      cairo_move_to (cr,  17, 17);
+      pango_cairo_show_layout(cr, layoutArtist);
       cairo_destroy (cr);
     }
 
