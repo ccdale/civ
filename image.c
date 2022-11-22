@@ -576,8 +576,8 @@ void zoom_out(qiv_image *q)
       correct_image_position(q);
     }
   } else {
-    snprintf(infotext, sizeof infotext, "(Cannot zoom out anymore)");
-    fprintf(stderr, "qiv: cannot zoom out anymore\n");
+    snprintf(infotext, sizeof infotext, "(Cannot zoom out more)");
+    fprintf(stderr, "qiv: cannot zoom out more\n");
   }
 }
 
@@ -778,9 +778,10 @@ void update_image(qiv_image *q, int mode)
 
       g_snprintf(q->win_title, sizeof q->win_title,
                  "qiv: %s (%dx%d) %1.01fs %d%% [%d/%d] b%d/c%d/g%d %s",
-                 image_names[image_idx], q->orig_w, q->orig_h, load_elapsed+elapsed,
-                 myround((1.0-(q->orig_w - q->win_w)/(double)q->orig_w)*100), image_idx+1, images,
-                 q->mod.brightness/8-32, q->mod.contrast/8-32, q->mod.gamma/8-32, infotext);
+                 image_names[image_idx], q->orig_w, q->orig_h,
+                 myround((1.0-(q->orig_w - q->win_w)/(double)q->orig_w)*100),
+                 image_idx+1, images,
+                 q->mod.brightness/8-32, q->mod.contrast/8-32, q->mod.gamma/8-32, infotext, load_elapsed+elapsed);
       snprintf(infotext, sizeof infotext, "(-)");
     }
   }
