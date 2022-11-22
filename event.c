@@ -652,7 +652,12 @@ void qiv_handle_event(GdkEvent *ev, gpointer data)
             comment_window ^= 1;
             snprintf(infotext, sizeof infotext, comment_window ?
                      "(Comments: on)" : "(Comments: off)");
-            update_image(q, MIN_REDRAW);
+            if (fullscreen) {
+              /* REDRAW or MIN_REDRAW is not enough if the text window is outside the image area */
+              update_image(q, FULL_REDRAW);
+            } else {
+              update_image(q, MIN_REDRAW);
+            }
             break;
 
             /* artist name on/off  */
@@ -662,7 +667,12 @@ void qiv_handle_event(GdkEvent *ev, gpointer data)
             artist_window ^= 1;
             snprintf(infotext, sizeof infotext, artist_window ?
                      "(Artist: on)" : "(Artist: off)");
-            update_image(q, MIN_REDRAW);
+            if (fullscreen) {
+              /* REDRAW or MIN_REDRAW is not enough if the text window is outside the image area */
+              update_image(q, FULL_REDRAW);
+            } else {
+              update_image(q, MIN_REDRAW);
+            }
             break;
 
             /* Slide show on/off */
