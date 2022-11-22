@@ -66,9 +66,10 @@ int	transparency; /* transparency on/off */
 int	do_grab; /* grab keboard/pointer (default off) */
 int	disable_grab; /* disable keyboard/mouse grabbing in fullscreen mode */
 int	max_rand_num; /* the largest random number range we will ask for */
-int	fixed_window_size = 0; /* window width fixed size/off */
-int	fixed_zoom_factor = 0; /* window fixed zoom factor (percentage)/off */
-int zoom_factor = 0; /* zoom factor/off */
+int	fixed_window_size = 0; /* window with fixed size (default off) */
+int	fixed_zoom_factor = 0; /* fixed zoom factor (percentage) (default off) */
+int zoom_factor = 0; /* zoom factor */
+float highDPIfactor = 1.0; /* resize all images by this factor to compensate for high (or low) DPI screens */
 int watch_file = 0; /* watch current files Timestamp, reload if changed */
 int magnify = 0; /* [lc] */
 int user_screen = 0; /* preferred (by user) monitor */

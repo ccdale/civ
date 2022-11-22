@@ -171,6 +171,7 @@ extern int     rotation;
 extern int     vikeys;
 extern int     trashbin;
 extern char    *artist_ignore;
+extern float   highDPIfactor;
 
 extern const char   *helpstrs[], **helpkeys, *image_extensions[];
 
@@ -242,6 +243,7 @@ extern void run_command(qiv_image *, char *, char *, int *, const char ***);
 extern void finish(int);
 extern void next_image(int);
 extern int checked_atoi(const char *);
+extern float checked_atof(const char *);
 extern void usage(char *, int);
 extern void show_help(char *, int);
 extern int get_random(int, int, int);

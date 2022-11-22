@@ -510,7 +510,7 @@ void zoom_in(qiv_image *q)
 
   /* first compute current zoom_factor */
   if (maxpect || scale_down || fixed_window_size) {
-    zoom_percentage=myround((1.0-(q->orig_w - q->win_w)/(double)q->orig_w)*100);
+    zoom_percentage=myround((1.0-(q->orig_w - q->win_w)/(double)q->orig_w)*100 / highDPIfactor);
     zoom_factor=(zoom_percentage - 100) / 10;
   }
 
@@ -525,8 +525,8 @@ void zoom_in(qiv_image *q)
 
   w_old = q->win_w;
   h_old = q->win_h;
-  q->win_w = (gint)(q->orig_w * (1 + zoom_factor * 0.1));
-  q->win_h = (gint)(q->orig_h * (1 + zoom_factor * 0.1));
+  q->win_w = (gint)(q->orig_w * (1 + zoom_factor * 0.1) * highDPIfactor);
+  q->win_h = (gint)(q->orig_h * (1 + zoom_factor * 0.1) * highDPIfactor);
 
   /* adapt image position */
   q->win_x -= (q->win_w - w_old) / 2;
@@ -549,7 +549,7 @@ void zoom_out(qiv_image *q)
 
   /* first compute current zoom_factor */
   if (maxpect || scale_down || fixed_window_size) {
-    zoom_percentage=myround((1.0-(q->orig_w - q->win_w)/(double)q->orig_w)*100);
+    zoom_percentage=myround((1.0-(q->orig_w - q->win_w)/(double)q->orig_w)*100 / highDPIfactor);
     zoom_factor=(zoom_percentage - 100) / 10;
   }
 
@@ -560,8 +560,8 @@ void zoom_out(qiv_image *q)
 
   if(zoom_factor > -9 && q->win_w > MIN(64, q->orig_w) && q->win_h > MIN(64, q->orig_h)) {
     zoom_factor--;
-    q->win_w = (gint)(q->orig_w * (1 + zoom_factor * 0.1));
-    q->win_h = (gint)(q->orig_h * (1 + zoom_factor * 0.1));
+    q->win_w = (gint)(q->orig_w * (1 + zoom_factor * 0.1) * highDPIfactor);
+    q->win_h = (gint)(q->orig_h * (1 + zoom_factor * 0.1) * highDPIfactor);
 
     /* adapt image position */
     q->win_x -= (q->win_w - w_old) / 2;
@@ -631,8 +631,8 @@ void reload_image(qiv_image *q)
     q->orig_h = imlib_image_get_height();
   }
 
-  q->win_w = (gint)(q->orig_w * (1 + zoom_factor * 0.1));
-  q->win_h = (gint)(q->orig_h * (1 + zoom_factor * 0.1));
+  q->win_w = (gint)(q->orig_w * (1 + zoom_factor * 0.1) * highDPIfactor);
+  q->win_h = (gint)(q->orig_h * (1 + zoom_factor * 0.1) * highDPIfactor);
   reset_mod(q);
   if (center) center_image(q);
 }
@@ -669,8 +669,8 @@ void reset_coords(qiv_image *q)
     q->win_w = fixed_window_size;
     q->win_h = q->orig_h * w_o_ratio;
   } else {
-    q->win_w = (gint)(q->orig_w * (1 + zoom_factor * 0.1));
-    q->win_h = (gint)(q->orig_h * (1 + zoom_factor * 0.1));
+    q->win_w = (gint)(q->orig_w * (1 + zoom_factor * 0.1) * highDPIfactor);
+    q->win_h = (gint)(q->orig_h * (1 + zoom_factor * 0.1) * highDPIfactor);
   }
 }
 
@@ -734,7 +734,8 @@ void update_image(qiv_image *q, int mode)
       g_snprintf(q->win_title, sizeof q->win_title,
                  "qiv: %s (%dx%d) %d%% [%d/%d] b%d/c%d/g%d %s",
                  image_names[image_idx], q->orig_w, q->orig_h,
-                 myround((1.0-(q->orig_w - q->win_w)/(double)q->orig_w)*100), image_idx+1, images,
+                 myround( (1.0-(q->orig_w - q->win_w)/(double)q->orig_w)*100 / highDPIfactor ),
+                 image_idx+1, images,
                  q->mod.brightness/8-32, q->mod.contrast/8-32, q->mod.gamma/8-32, infotext);
       snprintf(infotext, sizeof infotext, "(-)");
 
@@ -777,9 +778,9 @@ void update_image(qiv_image *q, int mode)
 #endif
 
       g_snprintf(q->win_title, sizeof q->win_title,
-                 "qiv: %s (%dx%d) %1.01fs %d%% [%d/%d] b%d/c%d/g%d %s",
+                 "qiv: %s (%dx%d) %d%% [%d/%d] b%d/c%d/g%d %s %1.01fs",
                  image_names[image_idx], q->orig_w, q->orig_h,
-                 myround((1.0-(q->orig_w - q->win_w)/(double)q->orig_w)*100),
+                 myround( (1.0-(q->orig_w - q->win_w)/(double)q->orig_w)*100 / highDPIfactor ),
                  image_idx+1, images,
                  q->mod.brightness/8-32, q->mod.contrast/8-32, q->mod.gamma/8-32, infotext, load_elapsed+elapsed);
       snprintf(infotext, sizeof infotext, "(-)");

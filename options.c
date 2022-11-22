@@ -26,7 +26,8 @@ extern int optind, opterr, optopt;
 /* put longopt-only options to non ascii values */
 #define LONGOPT_VIKEYS   256
 #define LONGOPT_TRASHBIN 257
-#define LONGOPT_ARTISTIGNORE 258  /* do NOT show artist name if it is this string */
+#define LONGOPT_ARTISTIGNORE 258   /* do NOT show artist name if it is this string */
+#define LONGOPT_HIGHDPIFACTOR 259  /* resize everything by this factor */
 
 static char *short_options = "ab:c:Cd:eEfg:hilLmno:pq:rstuvw:xyzA:BDF:GIJKMNPRSTW:X:Y:Z:";
 static struct option long_options[] =
@@ -83,6 +84,7 @@ static struct option long_options[] =
     {"trashbin",         0, NULL, LONGOPT_TRASHBIN},
     {"vikeys",           0, NULL, LONGOPT_VIKEYS},
     {"artist_ignore",    1, NULL, LONGOPT_ARTISTIGNORE},
+    {"highDPIfactor",    1, NULL, LONGOPT_HIGHDPIFACTOR},
     {0,                  0, NULL, 0}
 };
 
@@ -251,7 +253,7 @@ void options_read(int argc, char **argv, qiv_image *q)
                 if ((q->mod.contrast<0) || (q->mod.contrast>512))
                     usage(argv[0],1);
                 break;
-            case 'd': delay=(int) (atof (optarg) * 1000);
+            case 'd': delay=(int) (checked_atof(optarg) * 1000);
                 if (delay < 0) {
                     g_print("Error: %s is an invalid slide show delay.\n",optarg);
                     exit(1);
@@ -364,6 +366,13 @@ void options_read(int argc, char **argv, qiv_image *q)
                 break;
             case LONGOPT_ARTISTIGNORE:
                 artist_ignore=optarg;
+                break;
+            case LONGOPT_HIGHDPIFACTOR:
+                highDPIfactor=checked_atof(optarg);
+                if (highDPIfactor <= 0) {
+                    g_print("Error: %s is not a valid zoom factor.\n",optarg);
+                    exit(1);
+                }
                 break;
             case 0:
             case '?': usage(argv[0], 1);

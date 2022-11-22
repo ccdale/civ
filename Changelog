@@ -36,6 +36,9 @@ Authors:
 
 2.3.3pre
 ========
+  22.11.2022        [as] new cmdline option --highDPIfactor: zoom factor to compensate for high (or also low) DPI screens
+  22.11.2022        [as] statusline+window title: move not so interesting loading time to the end
+  22.11.2022        [as] fix removing artist/comment text in fullscreen mode
   13.11.2022        [as] add ability (and options and toggles) to display EXIF artist name
   14.12.2021        [tw] add heif image support via gdk-pixbuf loader
                          add example in qiv-command on how to run programs without blocking qiv

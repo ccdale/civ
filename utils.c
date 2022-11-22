@@ -486,6 +486,19 @@ int checked_atoi (const char *s)
     return num;
 }
 
+float checked_atof (const char *s)
+{
+    char *endptr;
+    float num = strtof(s, &endptr);
+
+    if (endptr == s || *endptr != '\0') {
+	g_print("Error: %s is not a valid floating point number.\n", s);
+	gdk_exit(1);
+    }
+
+    return num;
+}
+
 void usage(char *name, int exit_status)
 {
     g_print("qiv (Quick Image Viewer) v%s\n"
@@ -518,6 +531,7 @@ void show_help(char *name, int exit_status)
           "    --disable_grab, -G     Disable pointer/kbd grab in fullscreen mode\n"
           "    --fixed_width, -w x    Window with fixed width x\n"
           "    --fixed_zoom, -W x     Window with fixed zoom factor (percentage x)\n"
+          "    --highDPIfactor FLOAT  Resize factor to compensate for high (or also low) DPI screens\n"
           "    --fullscreen, -f       Use fullscreen window on start-up\n"
           "    --gamma, -g x          Set gamma to x (-32..32)\n"
           "    --help, -h             This help screen\n"
