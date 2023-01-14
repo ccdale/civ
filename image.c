@@ -639,15 +639,15 @@ void reload_image(qiv_image *q)
 
 void check_size(qiv_image *q, gint reset)
 {
-  if (maxpect || (scale_down && (q->orig_w>monitor[q->mon_id].width || q->orig_h>monitor[q->mon_id].height))) {
+  if (maxpect || (scale_down && (q->orig_w*highDPIfactor>monitor[q->mon_id].width || q->orig_h*highDPIfactor>monitor[q->mon_id].height))) {
     zoom_maxpect(q);
-  } else if (reset || (scale_down && (q->win_w<q->orig_w || q->win_h<q->orig_h))) {
+  } else if (reset || (scale_down && (q->win_w<q->orig_w*highDPIfactor || q->win_h<q->orig_h*highDPIfactor))) {
     reset_coords(q);
   }
   if (center){
     center_image(q);
   }
-  else if (fullscreen) { 
+  else if (fullscreen) {
     if (q->win_x >  monitor[q->mon_id].x)
       q->win_x -= monitor[q->mon_id].x;
     if (q->win_y >  monitor[q->mon_id].y)
