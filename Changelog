@@ -36,6 +36,9 @@ Authors:
 
 2.3.3pre
 ========
+  23.01.2023        [tw] allow --help and --version without DISPLAY variable set
+  23.01.2023        [tw] scale fonts according to highDPIfactor
+  23.01.2023        [tw] fix some deprecation warnings
   15.01.2023        [as] fix small bug with --highDPIfactor and --scale_down
                          and images smaller than screen size before enlarging
                          but bigger than screensaver after enlarging

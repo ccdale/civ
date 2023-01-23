@@ -60,8 +60,7 @@ int main(int argc, char **argv)
   srand(tv.tv_usec*1000000+tv.tv_sec);
 
   /* Initialize GDK */
-
-  gdk_init(&argc,&argv);
+  int has_display = gdk_init_check(&argc,&argv);
 
   /* Set up our options, image list, etc */
   strncpy(select_dir, SELECT_DIR, sizeof select_dir);
@@ -69,6 +68,14 @@ int main(int argc, char **argv)
 
   options_read(argc, argv, &main_img);
 
+  if (!images) { /* No images to display */
+    g_print("qiv: cannot load any images.\n");
+    usage(argv[0],1);
+  }
+  if (!has_display) { /* No DISPLAY */
+    g_print("qiv: DISPLAY not set.\n");
+    usage(argv[0],1);
+  }
 #ifdef SUPPORT_LCMS
   /* read profiles if provided */
   if (cms_transform) 
@@ -113,7 +120,7 @@ int main(int argc, char **argv)
 
   /* Load things from GDK/Imlib */
 
-  qiv_main_loop = g_main_new(TRUE);
+  qiv_main_loop = g_main_loop_new(NULL, TRUE);
   cmap = gdk_colormap_get_system();
   screen_x = gdk_screen_width();
   screen_y = gdk_screen_height();
@@ -135,11 +142,13 @@ int main(int argc, char **argv)
   layout = pango_layout_new(gdk_pango_context_get());
   fontdesc = pango_font_description_from_string (STATUSBAR_FONT);
 
-  /* set fontsize to 8 if no fontsize is given */
+  /* set default fontsize if no fontsize is given */
   if(!pango_font_description_get_size(fontdesc))
   {
-    pango_font_description_set_size(fontdesc,  PANGO_SCALE * STATUSBAR_FS);
+    pango_font_description_set_size(fontdesc, PANGO_SCALE * STATUSBAR_FS);
   }
+  pango_font_description_set_size(fontdesc, pango_font_description_get_size(fontdesc) * highDPIfactor);
+
   metrics = pango_context_get_metrics (gdk_pango_context_get(), fontdesc, NULL);
   pango_layout_set_font_description (layout, fontdesc);
 
@@ -150,8 +159,10 @@ int main(int argc, char **argv)
   /* set default fontsize if no fontsize is given */
   if(!pango_font_description_get_size(fontdescComment))
   {
-    pango_font_description_set_size(fontdescComment,  PANGO_SCALE * COMMENT_FS);
+    pango_font_description_set_size(fontdescComment, PANGO_SCALE * COMMENT_FS);
   }
+  pango_font_description_set_size(fontdescComment, pango_font_description_get_size(fontdescComment) * highDPIfactor);
+
   metricsComment = pango_context_get_metrics (gdk_pango_context_get(), fontdescComment, NULL);
   pango_layout_set_font_description (layoutComment, fontdescComment);
 
@@ -162,17 +173,14 @@ int main(int argc, char **argv)
   /* set default fontsize if no fontsize is given */
   if(!pango_font_description_get_size(fontdescArtist))
   {
-    pango_font_description_set_size(fontdescArtist,  PANGO_SCALE * ARTIST_FS);
+    pango_font_description_set_size(fontdescArtist, PANGO_SCALE * ARTIST_FS);
   }
+  pango_font_description_set_size(fontdescArtist, pango_font_description_get_size(fontdescArtist) * highDPIfactor);
+
   metricsArtist = pango_context_get_metrics (gdk_pango_context_get(), fontdescArtist, NULL);
   pango_layout_set_font_description (layoutArtist, fontdescArtist);
 
   max_rand_num = images;
-
-  if (!images) { /* No images to display */
-    g_print("qiv: cannot load any images.\n");
-    usage(argv[0],1);
-  }
 
   /* get colors */
 
@@ -218,7 +226,7 @@ int main(int argc, char **argv)
     g_timeout_add_full(G_PRIORITY_DEFAULT_IDLE, 100, qiv_watch_file, &main_img, NULL);
   }
 
-  g_main_run(qiv_main_loop); /* will never return */
+  g_main_loop_run(qiv_main_loop); /* will never return */
   return 0;
 }
 
@@ -233,7 +241,7 @@ void qiv_exit(int code)
   g_object_unref (layout);
   pango_font_metrics_unref(metrics);
 
-  g_main_destroy(qiv_main_loop);
+  g_main_loop_unref(qiv_main_loop);
   finish(SIGTERM);        /* deprecated, subject to change */
 }
 

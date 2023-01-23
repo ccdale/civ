@@ -16,8 +16,7 @@
 #include <unistd.h>
 #include "qiv.h"
 #include "xmalloc.h"
-#include "qiv_icon.h"
-
+#include "qiv.xpm"
 static void setup_win(qiv_image *);
 //static void setup_magnify(qiv_image *, qiv_mgl *); // [lc]
 static int used_masks_before=0;
@@ -417,7 +416,7 @@ static void setup_win(qiv_image *q)
   /* this is all done only once */
   if(icon_list.data==NULL)
   {
-    icon_list.data = gdk_pixbuf_new_from_inline (-1, qiv_icon, FALSE, NULL);
+    icon_list.data = gdk_pixbuf_new_from_xpm_data(qiv_icon);
     invisible_cursor = gdk_cursor_new(GDK_BLANK_CURSOR);
     cursor = visible_cursor = gdk_cursor_new(CURSOR);
   }

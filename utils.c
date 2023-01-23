@@ -931,7 +931,7 @@ char *get_icc_profile(char *filename)
   /* is pic a tiff?*/
   else if((pic_tst[0] == pic_tst[1]) && ((pic_tst[0] == 0x49)||(pic_tst[0] == 0x4d)) && (pic_tst[2] == 0x2a) &&  (pic_tst[3] == 0x00))
   {
-    uint16 count;
+    uint16_t count;
     unsigned char *data;
 
     fclose(infile);
