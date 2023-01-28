@@ -37,6 +37,9 @@
 -Orientation
 -Categories
 -FacesDetected
+-TagsList
+-Subject
+-RegionName
 -ExposureProgram
 -CanonExposureMode
 -ShootingMode
