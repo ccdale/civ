@@ -72,6 +72,7 @@ case "$pressed_key" in
     # Open picture for editing with gimp. Send stdout/stderr to /dev/null, otherwise qiv will wait for gimp to end.
     gimp "$filename" > /dev/null 2>&1 &
     ;;
+
   6)
     # Modify comment header. Fire up an xterm running EDITOR to edit comment.
     #xterm -e jhead -ce "$filename"
@@ -79,7 +80,8 @@ case "$pressed_key" in
     ;;
 
   7)
-    echo -ne "$pressed_key was pushed.\nStart your own programs by editing the\n\"$0\" file!";
+    # Open picture for editing with gimp. Send stdout/stderr to /dev/null, otherwise qiv will wait for gimp to end.
+    gimp "$filename" > /dev/null 2>&1 &
     ;;
 
   8) # lossless rotation of JPG, without losing EXIF tags
@@ -111,9 +113,9 @@ case "$pressed_key" in
     jhead -q -ft "$filename" >/dev/null
     ;;
 
-  ^g) # call gps2url.py to extract GPS coordinates from an image and
+  ^g) # call gps2url to extract GPS coordinates from an image and
       # call firefox with google maps url if the GPS info exists
-    gps2url.py "$filename"
+    gps2url "$filename" &
     ;;
 
   ^*)
@@ -143,6 +145,7 @@ case "$pressed_key" in
 	Commands:
 	  0 		show EXIF header
 	  6 		edit JPEG comment
+	  7 		start GIMP to edit current image
 	  8 		lossless rotate left
 	  9 		lossless rotate right
 	  ^8		non-perfect rotate left  (use if '8' fails)
