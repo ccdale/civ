@@ -792,6 +792,10 @@ int find_image(int images, char **image_names, char *name)
 }
 
 #ifdef SUPPORT_LCMS
+#ifndef JPEG_APP2
+#define JPEG_APP2 (JPEG_APP0 + 2)
+#endif
+
 char *get_icc_profile(char *filename)
 {
   FILE *infile;
@@ -812,11 +816,13 @@ char *get_icc_profile(char *filename)
    * "ICC_PROFILE\0"
    * Marker ID
    * No of total markers
-   * data length
    * data
    */
   const char icc_string[]="ICC_PROFILE";
-  int seq_max;
+  const size_t icc_string_len = 12; // len includes terminating \0
+  size_t seq_id, seq_max;
+  const size_t icc_offset = 14; // len + 2 bytes for id + max_id
+  int seq_size;
 
   /* Tiff ICC header:
    * Bytes
@@ -856,8 +862,8 @@ char *get_icc_profile(char *filename)
 
     jpeg_create_decompress(&cinfo);
     jpeg_stdio_src(&cinfo, infile);
-    jpeg_save_markers(&cinfo, 0xE2, 0xFFFF);
-    jpeg_save_markers(&cinfo, JPEG_COM, 0xFFFF);
+    jpeg_save_markers(&cinfo, JPEG_APP2, 0xFFFF); // ICC profile
+    jpeg_save_markers(&cinfo, JPEG_COM, 0xFFFF);  // JPEG comment
     jpg_ok = jpeg_read_header(&cinfo, 0);
     if (jpg_ok == 0) {
       qiv_exit(2);
@@ -871,17 +877,37 @@ char *get_icc_profile(char *filename)
       {
         if(i==0)
         {
-          seq_max=marker->data[13];
+          seq_max = marker->data[icc_string_len+1];
           tag_length = calloc(seq_max, sizeof(short));
           tag_ptr    = calloc(seq_max, sizeof(char *));
         }
-        // hmm, in theory both should be the same (tw)
-        tag_length[marker->data[12]-1] = marker->data_length - 14;
-//      tag_length[marker->data[12]-1] = (marker->data[16] << 8) +  marker->data[17];
+        seq_id = marker->data[icc_string_len];
+        seq_size = marker->data_length - icc_offset;
 
-        (tag_ptr[marker->data[12]-1])  = marker->data;
-        (tag_ptr[marker->data[12]-1]) += 14;
+        // workaround: if there is only one ICC header, ignore a wrong value by setting it to 1
+        if((seq_max == 1) && (seq_id != 1)){
+            printf("qiv warning: fixing incorrect ICC chunk ID in %s\n", filename);
+            seq_id = 1;
+        }
 
+        // Sanity checks
+        // id runs from 1 to max ID, max ID must stay same for all ICC tags, size of ICC data > 0
+        if((seq_id < 1) || (seq_id > seq_max) || (seq_size <= 0) || (seq_max != marker->data[icc_string_len+1])){
+          printf("qiv warning: %s contains illegal ICC tag\n", filename);
+          free(tag_length);
+          free(tag_ptr);
+          return NULL;
+        }
+        // we already had this ID
+        if(tag_length[seq_id-1]){
+          printf("qiv warning: %s contains duplicate ICC sequence number\n", filename);
+          free(tag_length);
+          free(tag_ptr);
+          return NULL;
+        }
+
+        tag_length[seq_id-1] = seq_size;
+        tag_ptr[seq_id-1]  = marker->data + icc_offset;
         i++;
       }
       /* copy jpeg comment here to be printed out when EXIF data or comment window is displayed. */
@@ -904,6 +930,13 @@ char *get_icc_profile(char *filename)
     if(i==0)
     {
       /* No icc markers found */
+      return NULL;
+    }
+    else if(i != seq_max){
+      /* icc markers are missing */
+      printf("qiv warning: %s has incomplete ICC profile\n", filename);
+      free(tag_length);
+      free(tag_ptr);
       return NULL;
     }
     else
