@@ -2,7 +2,6 @@ Source: qiv
 Section: graphics
 Priority: extra
 Maintainer: Bart Martens <bartm@debian.org>
-Recommends: libwmf0.2-7, librsvg2-common
 Build-Depends: cdbs, debhelper (>= 5), libimlib2-dev, libgtk2.0-dev, libx11-dev, libmagic-dev, libexif-dev, liblcms2-dev
 Standards-Version: 3.7.3
 Homepage: http://qiv.spiegl.de/
@@ -10,6 +9,7 @@ Homepage: http://qiv.spiegl.de/
 Package: qiv
 Architecture: any
 Depends: ${shlibs:Depends}, ${misc:Depends}
+Recommends: libwmf-0.2-7-gtk, librsvg2-common
 Description: A quick image viewer for X
  Quick Image Viewer (qiv) is a very small and pretty fast GDK2.0/Imlib2 image
  viewer. Features include zoom, maxpect, scale down, fullscreen,
