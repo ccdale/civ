@@ -7,6 +7,7 @@
   Original     : http://www.klografx.net/qiv/
 */
 
+#define _DEFAULT_SOURCE
 #include <stdio.h>
 #include <string.h>
 #include <sys/stat.h>

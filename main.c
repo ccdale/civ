@@ -7,6 +7,7 @@
   Policy       : GNU GPL
 */
 
+#define _DEFAULT_SOURCE
 #include <gdk/gdkx.h>
 #include <stdio.h>
 #include <signal.h>
@@ -25,8 +26,7 @@ qiv_image main_img;
 qiv_mgl   magnify_img; /* [lc] */
 
 static int check_extension(const char *);
-static void qiv_signal_usr1();
-static void qiv_signal_usr2();
+static void qiv_signal_usr(int sig);
 static gboolean qiv_handle_timer(gpointer);
 static void qiv_timer_restart(gpointer);
 
@@ -207,8 +207,8 @@ int main(int argc, char **argv)
 
   signal(SIGTERM, finish);
   signal(SIGINT, finish);
-  signal(SIGUSR1, qiv_signal_usr1);
-  signal(SIGUSR2, qiv_signal_usr2);
+  signal(SIGUSR1, qiv_signal_usr);
+  signal(SIGUSR2, qiv_signal_usr);
 
   /* check for DPMS capability and disable it if slideshow
      was started from command options */
@@ -247,18 +247,16 @@ void qiv_exit(int code)
 
 
 /*
- * functions for handling signals
+ * function for handling signals (only USR1 and USR2 handled)
  */
 
-static void qiv_signal_usr1()
+static void qiv_signal_usr(int sig)
 {
-  next_image(1);
-  qiv_load_image(&main_img);
-}
-
-static void qiv_signal_usr2()
-{
-  next_image(-1);
+  if (sig == SIGUSR1) {
+    next_image(1);
+  } else {
+    next_image(-1);
+  }
   qiv_load_image(&main_img);
 }
 

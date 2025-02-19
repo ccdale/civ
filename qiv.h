@@ -190,7 +190,6 @@ extern char *get_icc_profile(char *filename);
 /* main.c */
 
 extern void qiv_exit(int);
-extern void qiv_load_image();
 extern void filter_images(int *images, char **image_names);
 
 /* image.c */
