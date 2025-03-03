@@ -1,3 +1,13 @@
+As of March 2025, this will be the last qiv release in the 2.3 series.
+
+The next release will update GDK to version 3 and drop imlib2.
+
+This might break some Imlib2 related features in the process,
+but we hope not too many and we'll try to bring them back.
+
+=================================================
+old TODO, good chance nothing of this will happen
+=================================================
 - magnifying glass: [lc]
   + if the image is smaller than the magnifying window
      then it is stretched - would (black) borders be better?
