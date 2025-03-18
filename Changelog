@@ -34,6 +34,11 @@ Authors:
   pw: Peter deWachter         <pdewacht@gmail.com>
   ap: Akos Pasztory           <akos.pasztory@gmail.com>
 
+2.9.0
+========
+  16.03.2025        [tw] Intermediate version. Remove imlib2, use gdk2/gdkpixbuf
+                         for image handling.
+
 2.3.4
 ========
   19.02.2025        [tw] minor cleanup and gcc-15 fixes (debian #1097695)

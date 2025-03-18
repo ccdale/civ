@@ -138,7 +138,7 @@ int main(int argc, char **argv)
     main_img.mon_id = user_screen;
   }
 
- /* statusbar with pango */
+  /* statusbar with pango */
   layout = pango_layout_new(gdk_pango_context_get());
   fontdesc = pango_font_description_from_string (STATUSBAR_FONT);
 

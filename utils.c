@@ -481,7 +481,7 @@ int checked_atoi (const char *s)
 
     if (endptr == s || *endptr != '\0') {
 	g_print("Error: %s is not a valid number.\n", s);
-	gdk_exit(1);
+	exit(1);
     }
 
     return num;
@@ -494,7 +494,7 @@ float checked_atof (const char *s)
 
     if (endptr == s || *endptr != '\0') {
 	g_print("Error: %s is not a valid floating point number.\n", s);
-	gdk_exit(1);
+	exit(1);
     }
 
     return num;

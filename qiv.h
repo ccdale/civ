@@ -1,11 +1,4 @@
-/*
-  Up to release 1.3 of imlib2 there is a problem with the includes.
-  Imlib2.h does not load Xlib.h.
-  Workaround: add the following line:
-#include <X11/Xlib.h>
-*/
 #include <gdk/gdk.h>
-#include <Imlib2.h>
 #include <unistd.h>
 #include <stdlib.h>
 #include <ctype.h>
@@ -26,8 +19,8 @@
 #include <X11/extensions/xf86vmode.h> // for XF86VidModeGetModeLine
 */
 
-#define VERSION "2.3.4"
-#define VERSION_FULL "QIV - Quick Image Viewer v2.3.4 - http://qiv.spiegl.de/"
+#define VERSION "2.9.0"
+#define VERSION_FULL "QIV - Quick Image Viewer v2.9.0 - http://qiv.spiegl.de/"
 #define TRASH_DIR ".qiv-trash"
 #define SELECT_DIR ".qiv-select"
 #define SLIDE_DELAY 3000 /* milliseconds */
@@ -58,12 +51,11 @@ typedef struct _qiv_color_modifier {
 
 typedef struct _qiv_image {
   qiv_color_modifier mod; /* Image modifier (for brightness..) */
-  GdkPixmap *p; /* Pixmap of the image to display */
+  GdkPixbuf *pb;
   GdkWindow *win; /* Main window for windowed and fullscreen mode */
   int error; /* 1 if Imlib couldn't load image */
   gint win_x, win_y, win_w, win_h, mon_id; /* window co-ordinates */
   gint orig_w, orig_h; /* Size of original image in pixels */
-  GdkGC *bg_gc;     /* image window background */
 
   /* These are used to work out how to redraw in fullscreen mode */
   gint win_ox, win_oy, win_ow, win_oh; /* coordinates currently drawn at */
@@ -83,13 +75,11 @@ typedef struct _qiv_image {
 typedef struct _qiv_mgl {
   /* [pw] needs a seperate context? */
   qiv_color_modifier mod; /* Image modifier (for brightness..) */
-  GdkPixmap *p; /* Pixmap of the image to display */
   GdkWindow *win; /* window for magnify */
   gint win_x, win_y, win_w, win_h; /* window coordinates */
   gint frame_x, frame_y; /* UpLeft Corner of frame (titlebar included) of */
   double zoom;
                          /* main qiv_image */
-//  GdkGC *bg_gc;     /* image window background */
 //  int exposed;        /* window became visible */
 } qiv_mgl;  /* the magnifying glass [lc] */
 
@@ -105,11 +95,10 @@ extern gint             screen_x, screen_y;
 extern gint             num_monitors;
 extern GdkScreen        *screen;
 extern GdkRectangle     *monitor;
-extern GdkFont          *text_font;
 extern GdkColormap      *cmap;
 extern char             *image_bg_spec;
 extern GdkColor         image_bg;
-extern GdkColor         error_bg;
+//extern GdkColor         error_bg;
 extern int              images;
 extern char             **image_names;
 extern int              image_idx;
@@ -172,7 +161,6 @@ extern int     vikeys;
 extern int     trashbin;
 extern char    *artist_ignore;
 extern float   highDPIfactor;
-
 extern const char   *helpstrs[], **helpkeys, *image_extensions[];
 
 extern int user_screen;
@@ -209,7 +197,6 @@ extern void zoom_maxpect(qiv_image *);
 extern void reload_image(qiv_image *q);
 extern void reset_coords(qiv_image *);
 extern void check_size(qiv_image *, gint);
-extern void render_to_pixmap(qiv_image *, double *);
 extern void update_image(qiv_image *, int);
 extern void reset_mod(qiv_image *);
 extern void destroy_image(qiv_image *q);
@@ -248,7 +235,6 @@ extern void show_help(char *, int);
 extern int get_random(int, int, int);
 extern gboolean color_alloc(const char *, GdkColor *);
 extern void swap(int *, int *);
-#define myround qiv_round
 extern int myround(double);
 extern gboolean qiv_watch_file (gpointer);
 extern int rreaddir(const char *, int);

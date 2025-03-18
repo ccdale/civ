@@ -22,10 +22,7 @@ CENTER = 1
 FILTER = 1
 
 # This sets the file extentions to filter on (other file types will be
-# skipped.) It should reflect whatever can be loaded via gdk-pixbuf-loader
-# or is compiled into imlib.
-# The latest version of imlib has removed imagemagick fallback support,
-# so some extensions (XBM TGA) have been removed.
+# skipped.) It should reflect whatever can be loaded via gdk-pixbuf-loader.
 EXTNS = GIF TIFF XPM PNG PPM PNM PGM PCX BMP EIM JPEG SVG WMF ICO WEBP HEIF
 
 # Comment this line out if your system doesn't have getopt_long().
@@ -66,8 +63,8 @@ CFLAGS    = -O2 -Wall \
 #	    -fcaller-saves -ffast-math -fno-strength-reduce \
 #	    -fthread-jumps #-march=pentium #-DSTAT_MACROS_BROKEN
 
-INCLUDES  := $(shell $(PKG_CONFIG) --cflags gdk-2.0 imlib2)
-LIBS      := $(shell $(PKG_CONFIG) --libs gdk-2.0 imlib2) -lX11 -lXext -lgio-2.0
+INCLUDES  := $(shell $(PKG_CONFIG) --cflags gdk-2.0)
+LIBS      := $(shell $(PKG_CONFIG) --libs gdk-2.0) -lX11 -lXext -lgio-2.0
 
 # [as] thinks that this is not portable enough:
 # [lc] I use a virtual screen of 1600x1200, and the resolution is 1024x768,
