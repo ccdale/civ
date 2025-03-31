@@ -121,7 +121,6 @@ int main(int argc, char **argv)
   /* Load things from GDK/Imlib */
 
   qiv_main_loop = g_main_loop_new(NULL, TRUE);
-  cmap = gdk_colormap_get_system();
   screen_x = gdk_screen_width();
   screen_y = gdk_screen_height();
 
@@ -182,11 +181,6 @@ int main(int argc, char **argv)
 
   max_rand_num = images;
 
-  /* get colors */
-
-  color_alloc(ERROR_BG, &error_bg);
-  color_alloc(image_bg_spec, &image_bg);
-
   /* Display first image first, except in random mode */
 
   if (random_order)
@@ -233,7 +227,6 @@ int main(int argc, char **argv)
 
 void qiv_exit(int code)
 {
-  if (cmap) gdk_colormap_unref(cmap);
   destroy_image(&main_img);
   dpms_enable();
 
@@ -275,7 +268,7 @@ static gboolean qiv_handle_timer(gpointer data)
   if (*(int *)data || slide) {
     next_image(0);
     /* disable screensaver during slideshow */
-    XResetScreenSaver(GDK_DISPLAY());
+    XResetScreenSaver(gdk_x11_display_get_xdisplay(gdk_display_get_default()));
     qiv_load_image(&main_img);
   }
   return FALSE;

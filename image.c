@@ -297,8 +297,8 @@ static void setup_win(qiv_image *q)
   if(icon_list.data==NULL)
   {
     icon_list.data = gdk_pixbuf_new_from_xpm_data(qiv_icon);
-    invisible_cursor = gdk_cursor_new(GDK_BLANK_CURSOR);
-    cursor = visible_cursor = gdk_cursor_new(CURSOR);
+    invisible_cursor = gdk_cursor_new_for_display(gdk_display_get_default(), GDK_BLANK_CURSOR);
+    cursor = visible_cursor = gdk_cursor_new_for_display(gdk_display_get_default(), CURSOR);
   }
 
   gdk_window_set_icon_list(q->win, &icon_list);
@@ -324,17 +324,12 @@ void show_cursor(qiv_image *q)
 void set_desktop_image(qiv_image *q)
 {
   GdkWindow *root_win = gdk_get_default_root_window();
-  //GdkVisual *gvis = gdk_drawable_get_visual(root_win);
-  //GdkPixmap *temp;
+#if GDK_MAJOR_VERSION < 3
   GdkPixmap *pixmap;
-  //gchar     *buffer;
   GdkBitmap *mask = NULL;
 
   gint root_w = screen_x, root_h = screen_y;
   gint root_x = 0, root_y = 0;
-
-  //Pixmap x_pixmap, x_mask;
-  //cairo_t *cr;
 
   if (to_root || to_root_t) {
     root_w = q->win_w;
@@ -346,71 +341,39 @@ void set_desktop_image(qiv_image *q)
     root_y = (screen_y - root_h) / 2;
   }
 
-  //setup_imlib_for_drawable(GDK_DRAWABLE(root_win));
-
-  //imlib_render_pixmaps_for_whole_image_at_size(&x_pixmap, &x_mask, root_w, root_h);
 #ifdef DEBUG
   if (mask)  g_print("*** image has transparency\n");
 #endif
 
-    gdk_window_clear(root_win);
-  //cr = gdk_cairo_create(q->win);
-//  if(x_pixmap) {
-    /*GdkPixmap * p = gdk_pixmap_foreign_new(x_pixmap);
-    gdk_drawable_set_colormap(GDK_DRAWABLE(p),
-                              gdk_drawable_get_colormap(GDK_DRAWABLE(root_win)));*/
-    //cr = gdk_cairo_create(root_win);
-    if (to_root_t) {
-      gdk_pixbuf_render_pixmap_and_mask_for_colormap (q->pb, gdk_window_get_colormap(q->win), &pixmap, &mask, 128);
-      //gdk_cairo_set_source_pixmap (cr, q->p, 0, 0);
-      //cairo_rectangle(cr, 0, 0, q->win_w, q->win_h);
-      //cairo_paint(cr);
-      //cairo_destroy(cr);
-      //gdk_window_set_back_pixmap(root_win, p, FALSE);
-      gdk_window_set_back_pixmap(root_win, pixmap, FALSE);
-      printf("to root_t\n");
-    } else {
-      printf("to root x %d y %d w %d h %d\n", root_x, root_y, root_w, root_h);
-      //GdkGC *rootGC;
-      //buffer = xcalloc(1, screen_x * screen_y * gdk_visual_get_depth(gvis) / 8);
-      //rootGC = gdk_gc_new(root_win);
-
-      GdkPixbuf* pb_tmp;
-      if (to_root_s){
-        if (gdk_pixbuf_get_has_alpha(q->pb)){
-            pb_tmp = gdk_pixbuf_scale_simple(q->pb, screen_x, screen_y, GDK_INTERP_BILINEAR);
-        } else {
-            pb_tmp = gdk_pixbuf_composite_color_simple(q->pb, screen_x, screen_y, GDK_INTERP_BILINEAR,
-                  255, 0x08, 0x00666666, 0x00aaaaaa);
-        }
-      } else {
-          pb_tmp = gdk_pixbuf_new(GDK_COLORSPACE_RGB, gdk_pixbuf_get_has_alpha(q->pb), 8, screen_x, screen_y);
-          gdk_pixbuf_copy_area(q->pb, 0, 0, q->win_w, q->win_h, pb_tmp, root_x, root_y);
-      }
-
-      gdk_pixbuf_render_pixmap_and_mask_for_colormap (pb_tmp, gdk_window_get_colormap(q->win), &pixmap, &mask, 128);
-      gdk_window_set_back_pixmap(root_win, pixmap, FALSE);
-      //gdk_cairo_set_source_pixbuf (cr, pb_tmp, 0, 0);
-      //printf("Ready\n");
-      /*temp = gdk_pixmap_create_from_data(NULL, buffer, screen_x,
-                                         screen_y, gdk_visual_get_depth(gvis), &image_bg, &image_bg);
-      gdk_drawable_set_colormap(GDK_DRAWABLE(temp),
-                              gdk_drawable_get_colormap(GDK_DRAWABLE(root_win)));
-      gdk_draw_drawable(temp, rootGC, pixmap, 0, 0, root_x, root_y, root_w, root_h);
-      gdk_window_set_back_pixmap(root_win, temp, FALSE);
-      g_object_unref(temp);
-      g_object_unref(rootGC);
-          */
-      //free(buffer);
-      g_object_unref(pb_tmp);
-    }
-    //g_object_unref(p);
-    //imlib_free_pixmap_and_mask(x_pixmap);
-  //}
   gdk_window_clear(root_win);
-  gdk_flush();
+  if (to_root_t) {
+    gdk_pixbuf_render_pixmap_and_mask_for_colormap (q->pb, gdk_window_get_colormap(q->win), &pixmap, &mask, 128);
+    gdk_window_set_back_pixmap(root_win, pixmap, FALSE);
+    printf("to root_t\n");
+  } else {
+    printf("to root x %d y %d w %d h %d\n", root_x, root_y, root_w, root_h);
 
-  //setup_imlib_for_drawable(q->win);
+    GdkPixbuf* pb_tmp;
+    if (to_root_s){
+      if (gdk_pixbuf_get_has_alpha(q->pb)){
+          pb_tmp = gdk_pixbuf_scale_simple(q->pb, screen_x, screen_y, GDK_INTERP_BILINEAR);
+      } else {
+          pb_tmp = gdk_pixbuf_composite_color_simple(q->pb, screen_x, screen_y, GDK_INTERP_BILINEAR,
+                255, 0x08, 0x00666666, 0x00aaaaaa);
+      }
+    } else {
+        pb_tmp = gdk_pixbuf_new(GDK_COLORSPACE_RGB, gdk_pixbuf_get_has_alpha(q->pb), 8, screen_x, screen_y);
+        gdk_pixbuf_copy_area(q->pb, 0, 0, q->win_w, q->win_h, pb_tmp, root_x, root_y);
+    }
+
+    gdk_pixbuf_render_pixmap_and_mask_for_colormap (pb_tmp, gdk_window_get_colormap(q->win), &pixmap, &mask, 128);
+    gdk_window_set_back_pixmap(root_win, pixmap, FALSE);
+    g_object_unref(pb_tmp);
+  }
+  gdk_window_clear(root_win);
+  gdk_display_flush(gdk_display_get_default());
+#endif
+
 }
 
 void zoom_in(qiv_image *q)
@@ -583,16 +546,17 @@ void update_image(qiv_image *q, int mode)
 {
   //static GdkPixmap * m = NULL;
   //Pixmap x_pixmap, x_mask;
+#if GDK_MAJOR_VERSION < 3
   GdkBitmap *mask = NULL;
+#endif
   double elapsed=0;
-  struct timeval before, after;
   int i;
   cairo_t *cr;
 
   if (q->error) {
     g_snprintf(q->win_title, sizeof q->win_title,
         "qiv: ERROR! cannot load image: %s", image_names[image_idx]);
-    gdk_beep();
+    gdk_display_beep(gdk_display_get_default());
 
     /* take this image out of the file list */
     --images;
@@ -618,23 +582,6 @@ void update_image(qiv_image *q, int mode)
   } else {
 
     if (mode == MOVED) {
-      //if (transparency && used_masks_before) {
-        /* there should be a faster way to update the mask, but how? */
-        /*if (q->p)
-        {
-          imlib_free_pixmap_and_mask(GDK_PIXMAP_XID(q->p));
-          g_object_unref(q->p);
-        }*/
-        //if (m) g_object_unref(m);
-        //gdk_pixbuf_render_pixmap_and_mask_for_colormap (q->pb, gdk_window_get_colormap(q->win), NULL, &mask, 128);
-        /*imlib_render_pixmaps_for_whole_image_at_size(&x_pixmap, &x_mask, q->win_w, q->win_h);
-        q->p = gdk_pixmap_foreign_new(x_pixmap);
-        gdk_drawable_set_colormap(GDK_DRAWABLE(q->p),
-                      gdk_drawable_get_colormap(GDK_DRAWABLE(q->win)));
-        m = gdk_pixmap_foreign_new(x_mask);*/
-        //m = gdk_mask;
-     //}
-
       g_snprintf(q->win_title, sizeof q->win_title,
                  "qiv: %s (%dx%d) %d%% [%d/%d] b%d/c%d/g%d %s",
                  image_names[image_idx], q->orig_w, q->orig_h,
@@ -646,30 +593,6 @@ void update_image(qiv_image *q, int mode)
     } // mode == MOVED
     else
     {
-      // TODO: cleanup
-      //if(mode != MIN_REDRAW)
-      if(1)
-      {
-        /*if (q->p) {
-          imlib_free_pixmap_and_mask(GDK_PIXMAP_XID(q->p));
-          g_object_unref(q->p);
-        }
-        if (m) g_object_unref(m);*/
-
-        /* calculate elapsed time while we render image */
-        gettimeofday(&before, 0);
-        //gdk_pixbuf_render_pixmap_and_mask_for_colormap (q->pb, gdk_window_get_colormap(q->win), NULL, &mask, 128);
-        //imlib_render_pixmaps_for_whole_image_at_size(&x_pixmap, &x_mask, q->win_w, q->win_h);
-        gettimeofday(&after, 0);
-        elapsed = ((after.tv_sec +  after.tv_usec / 1.0e6) -
-            (before.tv_sec + before.tv_usec / 1.0e6));
-
-        /*gdk_drawable_set_colormap(GDK_DRAWABLE(q->p),
-            gdk_drawable_get_colormap(GDK_DRAWABLE(q->win)));*/
-        //m = x_mask == None ? NULL : gdk_pixmap_foreign_new_for_screen(screen, x_mask, q->win_w, q->win_h, 1);
-        //m = gdk_mask;
-      }
-
 #ifdef DEBUG
       if (gdk_pixbuf_get_has_alpha(q->pb))  g_print("*** image has transparency\n");
 #endif
@@ -701,7 +624,9 @@ void update_image(qiv_image *q, int mode)
   }
 
   if (!fullscreen) {
+#if GDK_MAJOR_VERSION < 3
     gdk_window_clear(q->win);
+#endif
     GdkGeometry geometry = {
       .min_width = q->win_w,
       .min_height = q->win_h,
@@ -723,13 +648,16 @@ void update_image(qiv_image *q, int mode)
     if (!q->error) {
       //gdk_window_set_back_pixmap(q->win, q->p, FALSE);
       cr = gdk_cairo_create(q->win);
+
       GdkPixbuf* pb_tmp;
       if (gdk_pixbuf_get_n_channels(q->pb) == 3){
           pb_tmp = gdk_pixbuf_scale_simple(q->pb, q->win_w, q->win_h, GDK_INTERP_BILINEAR);
       } else {
           GdkPixbuf* pb_tmp2;
           pb_tmp2 = gdk_pixbuf_scale_simple(q->pb, q->win_w, q->win_h, GDK_INTERP_BILINEAR);
+#if GDK_MAJOR_VERSION < 3
           gdk_pixbuf_render_pixmap_and_mask_for_colormap (pb_tmp2, gdk_window_get_colormap(q->win), NULL, &mask, 128);
+#endif
           pb_tmp = gdk_pixbuf_composite_color_simple(q->pb, q->win_w, q->win_h, GDK_INTERP_BILINEAR,
                   255, 0x08, 0x00666666, 0x00aaaaaa);
           g_object_unref(pb_tmp2);
@@ -739,23 +667,54 @@ void update_image(qiv_image *q, int mode)
       cairo_paint(cr);
       cairo_destroy(cr);
       /* remove or set transparency mask */
-      // ersetzen mit:
-      // cairo_region_t * gdk_cairo_region_create_from_surface (cairo_surface_t *surface)
-      // ersetzen mit void gdk_window_shape_combine_region(GdkWindow* window, const cairo_region_t* shape_region, gint offset_x, gint offset_y)
       if (used_masks_before) {
         if (transparency) {
+#if GDK_MAJOR_VERSION < 3
           gdk_window_shape_combine_mask(q->win, mask, 0, 0);
+#else
+          // GDK3 Code
+          cairo_surface_t *surface;
+          cairo_t *cr_m;
+          cairo_region_t *region;
+
+          surface = cairo_image_surface_create (CAIRO_FORMAT_A1, q->win_w, q->win_h);
+          cr_m = cairo_create(surface);
+          gdk_cairo_set_source_pixbuf (cr_m, q->pb, 0, 0);
+          cairo_paint(cr_m);
+          region = gdk_cairo_region_create_from_surface (surface);
+          gdk_window_shape_combine_region(q->win, region, 0, 0);
+          cairo_destroy(cr_m);
+          printf("combine shape\n");
+#endif
         }
         else
         {
+#if GDK_MAJOR_VERSION < 3
           gdk_window_shape_combine_mask(q->win, 0, 0, 0);
+#endif
           used_masks_before = 0;
         }
       }
       else
       {
-        if (transparency && mask) {
+        if (transparency && (gdk_pixbuf_get_n_channels(q->pb) == 4)) {
+#if GDK_MAJOR_VERSION < 3
           gdk_window_shape_combine_mask(q->win, mask, 0, 0);
+#else
+          // GDK3 Code
+          cairo_surface_t *surface;
+          cairo_t *cr_m;
+          cairo_region_t *region;
+
+          surface = cairo_image_surface_create (CAIRO_FORMAT_A1, q->win_w, q->win_h);
+          cr_m = cairo_create(surface);
+          gdk_cairo_set_source_pixbuf (cr_m, q->pb, 0, 0);
+          cairo_paint(cr_m);
+          cairo_destroy(cr_m);
+          region = gdk_cairo_region_create_from_surface (surface);
+          gdk_window_shape_combine_region(q->win, region, 0, 0);
+          printf("combine shape\n");
+#endif
           used_masks_before=1;
         }
       }
@@ -822,7 +781,16 @@ void update_image(qiv_image *q, int mode)
 # define statusbar_x monitor[q->mon_id].width
 # define statusbar_y monitor[q->mon_id].height
     if (mode == FULL_REDRAW) {
+#if GDK_MAJOR_VERSION < 3
       gdk_window_clear(q->win);
+#else
+      cr = gdk_cairo_create (q->win);
+      set_cairo_color(cr, 0);
+      cairo_rectangle(cr, 0, 0, monitor[q->mon_id].width, monitor[q->mon_id].height);
+      cairo_fill (cr);
+      cairo_destroy (cr);
+#endif
+
     } else {
       cr = gdk_cairo_create (q->win);
       set_cairo_color(cr, 0);
@@ -854,33 +822,43 @@ void update_image(qiv_image *q, int mode)
 
     if (!q->error){
        cr = gdk_cairo_create (q->win);
+
        GdkPixbuf* pb_tmp;
        if (gdk_pixbuf_get_n_channels(q->pb) == 3){
            pb_tmp = gdk_pixbuf_scale_simple(q->pb, q->win_w, q->win_h, GDK_INTERP_BILINEAR);
        } else {
            GdkPixbuf* pb_tmp2;
            pb_tmp2 = gdk_pixbuf_scale_simple(q->pb, q->win_w, q->win_h, GDK_INTERP_BILINEAR);
+#if GDK_MAJOR_VERSION < 3
            gdk_pixbuf_render_pixmap_and_mask_for_colormap (pb_tmp2, gdk_window_get_colormap(q->win), NULL, &mask, 128);
+#endif
            pb_tmp  = gdk_pixbuf_composite_color_simple(pb_tmp2, q->win_w, q->win_h, GDK_INTERP_BILINEAR,
-                   255, 0x08, 0x00666666, 0x00aaaaaa);
+                      255, 0x08, 0x00666666, 0x00aaaaaa);
            g_object_unref(pb_tmp2);
        }
        gdk_cairo_set_source_pixbuf (cr, pb_tmp, q->win_x, q->win_y);
        g_object_unref(pb_tmp);
        /* remove or set transparency mask */
        if (used_masks_before) {
-         if (transparency)
+         if (transparency) {
+#if GDK_MAJOR_VERSION < 3
            gdk_window_shape_combine_mask(q->win, mask, q->win_x, q->win_y);
+#endif
+         }
          else
          {
+#if GDK_MAJOR_VERSION < 3
            gdk_window_shape_combine_mask(q->win, 0, q->win_x, q->win_y);
+#endif
            used_masks_before = 0;
          }
        }
        else
        {
-         if (transparency && mask) {
+         if (transparency && (gdk_pixbuf_get_n_channels(q->pb) == 4)) {
+#if GDK_MAJOR_VERSION < 3
            gdk_window_shape_combine_mask(q->win, mask, q->win_x, q->win_y);
+#endif
            used_masks_before=1;
          }
        }
@@ -958,8 +936,10 @@ void update_image(qiv_image *q, int mode)
     gdk_window_move_resize(q->win, monitor[q->mon_id].x, monitor[q->mon_id].y,
         monitor[q->mon_id].width, monitor[q->mon_id].height);
   }
-  gdk_flush();
+  gdk_display_flush(gdk_display_get_default());
+#if GDK_MAJOR_VERSION < 3
   if(mask) g_object_unref(mask);
+#endif
 }
 
 
@@ -1009,7 +989,7 @@ void setup_magnify(qiv_image *q, qiv_mgl *m)
    gdk_window_set_geometry_hints(m->win, &mgl_hints,
      GDK_HINT_MIN_SIZE | GDK_HINT_MAX_SIZE);
    gdk_window_set_decorations(m->win, GDK_DECOR_BORDER);
-   gdk_flush();
+   gdk_display_flush(gdk_display_get_default());
 }
 
 void update_magnify(qiv_image *q, qiv_mgl *m, int mode, gint xcur, gint ycur)
@@ -1088,7 +1068,7 @@ void update_magnify(qiv_image *q, qiv_mgl *m, int mode, gint xcur, gint ycur)
 //    printf("MGL: m->frame_x: %d, m->frame_y: %d, xx: %d, yy: %d\n", m->frame_x, m->frame_y, xx, yy);
     gdk_window_move(m->win, xx, yy);
   }
-  gdk_flush();
+  gdk_display_flush(gdk_display_get_default());
 }
 
 void center_image(qiv_image *q)

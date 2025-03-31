@@ -1150,10 +1150,21 @@ void qiv_handle_event(GdkEvent *ev, gpointer data)
             }
             if((!fullscreen && do_grab) || (fullscreen && !disable_grab))
             {
-              gdk_keyboard_grab(q->win, FALSE, CurrentTime);
+#if GDK_MAJOR_VERSION < 3
               gdk_pointer_grab(q->win, FALSE,
                   GDK_BUTTON_PRESS_MASK | GDK_BUTTON_RELEASE_MASK | GDK_ENTER_NOTIFY_MASK |
                   GDK_LEAVE_NOTIFY_MASK | GDK_POINTER_MOTION_MASK, NULL, NULL, CurrentTime);
+              gdk_keyboard_grab(q->win, FALSE, CurrentTime);
+#else
+              GdkDisplay* display = gdk_display_get_default();
+              GList* device_manager = gdk_display_get_device_manager(display);
+              GdkDevice* pointer = gdk_device_manager_get_client_pointer(device_manager);
+              gdk_device_grab(pointer, q->win, GDK_OWNERSHIP_NONE, FALSE,
+                  GDK_BUTTON_PRESS_MASK | GDK_BUTTON_RELEASE_MASK | GDK_ENTER_NOTIFY_MASK |
+                  GDK_LEAVE_NOTIFY_MASK | GDK_POINTER_MOTION_MASK, NULL, CurrentTime);
+              GdkDevice* keyboard = gdk_device_get_associated_device(pointer);
+              gdk_device_grab(keyboard, q->win, GDK_OWNERSHIP_NONE, FALSE, FALSE, NULL, CurrentTime);
+#endif
             }
             else
             {

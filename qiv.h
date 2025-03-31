@@ -19,8 +19,8 @@
 #include <X11/extensions/xf86vmode.h> // for XF86VidModeGetModeLine
 */
 
-#define VERSION "2.9.0"
-#define VERSION_FULL "QIV - Quick Image Viewer v2.9.0 - http://qiv.spiegl.de/"
+#define VERSION "3.0.0"
+#define VERSION_FULL "QIV - Quick Image Viewer v3.0.0 - http://qiv.spiegl.de/"
 #define TRASH_DIR ".qiv-trash"
 #define SELECT_DIR ".qiv-select"
 #define SLIDE_DELAY 3000 /* milliseconds */
@@ -31,7 +31,6 @@
 #define COMMENT_FS 20  /* default fontsize if none is given */
 #define ARTIST_BG 0xBBBBBB
 #define ARTIST_FS 10  /* default fontsize if none is given */
-#define ERROR_BG "#0000FF"
 #define DEFAULT_BRIGHTNESS 256
 #define DEFAULT_CONTRAST 256
 #define DEFAULT_GAMMA 256
@@ -95,10 +94,6 @@ extern gint             screen_x, screen_y;
 extern gint             num_monitors;
 extern GdkScreen        *screen;
 extern GdkRectangle     *monitor;
-extern GdkColormap      *cmap;
-extern char             *image_bg_spec;
-extern GdkColor         image_bg;
-//extern GdkColor         error_bg;
 extern int              images;
 extern char             **image_names;
 extern int              image_idx;

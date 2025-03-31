@@ -507,7 +507,7 @@ void usage(char *name, int exit_status)
 	"See 'man qiv' or type 'qiv --help' for options.\n",
         VERSION);
 
-    gdk_exit(exit_status);
+    exit(exit_status);
 }
 
 void show_help(char *name, int exit_status)
@@ -595,7 +595,7 @@ void show_help(char *name, int exit_status)
     g_print("Homepage: http://qiv.spiegl.de/\n"
 	    "Please mail bug reports and comments to Andy Spiegl <qiv.andy@spiegl.de>\n");
 
-    gdk_exit(exit_status);
+    exit(exit_status);
 }
 
 /* returns a random number from the integers 0..num-1, either with
@@ -724,6 +724,7 @@ int rreadfile(const char *filename)
     return images - before_count;
 }
 
+/*
 gboolean color_alloc(const char *name, GdkColor *color)
 {
     gboolean result;
@@ -744,6 +745,7 @@ gboolean color_alloc(const char *name, GdkColor *color)
 
     return result;
 }
+*/
 
 void swap(int *a, int *b)
 {
@@ -1137,7 +1139,7 @@ BOOL dpms_enabled = 0;
 void dpms_check()
 {
   int not_needed;
-  Display * disp = GDK_DISPLAY();
+  Display * disp = gdk_x11_display_get_xdisplay(gdk_display_get_default());
   CARD16 power_level;
 
   if(DPMSQueryExtension(disp, &not_needed, &not_needed))
@@ -1153,7 +1155,7 @@ void dpms_enable()
 {
   if(dpms_enabled)
   {
-    DPMSEnable(GDK_DISPLAY());
+    DPMSEnable(gdk_x11_display_get_xdisplay(gdk_display_get_default()));
   }
 }
 
@@ -1161,6 +1163,6 @@ void dpms_disable()
 {
   if(dpms_enabled)
   {
-    DPMSDisable(GDK_DISPLAY());
+    DPMSDisable(gdk_x11_display_get_xdisplay(gdk_display_get_default()));
   }
 }

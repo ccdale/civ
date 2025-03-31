@@ -55,16 +55,19 @@ endif
 
 PKG_CONFIG ?= pkg-config
 INSTALL    ?= install
-#CFLAGS    = -O0 -g -Wall
 CFLAGS    = -O2 -Wall \
 	    -fcaller-saves -ffast-math -fno-strength-reduce \
-	    -fthread-jumps #-march=pentium #-DSTAT_MACROS_BROKEN
-#CFLAGS    = -O2 -Wall -fomit-frame-pointer -finline-functions \
-#	    -fcaller-saves -ffast-math -fno-strength-reduce \
-#	    -fthread-jumps #-march=pentium #-DSTAT_MACROS_BROKEN
+	    -fthread-jumps
 
+GDK_VERS := 3
+
+ifeq ($(GDK_VERS), 3)
+INCLUDES  := $(shell $(PKG_CONFIG) --cflags gdk-3.0 )
+LIBS      := $(shell $(PKG_CONFIG) --libs gdk-3.0 ) -lX11 -lXext  -lgio-2.0
+else
 INCLUDES  := $(shell $(PKG_CONFIG) --cflags gdk-2.0)
 LIBS      := $(shell $(PKG_CONFIG) --libs gdk-2.0) -lX11 -lXext -lgio-2.0
+endif
 
 # [as] thinks that this is not portable enough:
 # [lc] I use a virtual screen of 1600x1200, and the resolution is 1024x768,

@@ -281,8 +281,8 @@ void options_read(int argc, char **argv, qiv_image *q)
                 break;
             case 'n': filter=0;
                 break;
-            case 'o': image_bg_spec = optarg;
-                break;
+/*            case 'o': image_bg_spec = optarg;
+                break;*/
             case 'p': transparency=1;
                 break;
             case 'q': rotation=checked_atoi(optarg);
@@ -300,7 +300,7 @@ void options_read(int argc, char **argv, qiv_image *q)
             case 'L': followlinks=1;
                 break;
             case 'v': g_print("qiv (Quick Image Viewer) v%s\n", VERSION);
-                gdk_exit(0);
+                exit(0);
                 break;
             case 'w': q->win_w = fixed_window_size = checked_atoi(optarg);
                 break;
@@ -322,7 +322,7 @@ void options_read(int argc, char **argv, qiv_image *q)
                 break;
             case 'F': if(rreadfile(optarg) < 0) {
                   g_print("Error: %s could not be opened: %s.\n",optarg, strerror(errno));
-                  gdk_exit(1);
+                  exit(1);
                 }
                 break;
             case 'G': disable_grab=1;
@@ -376,7 +376,7 @@ void options_read(int argc, char **argv, qiv_image *q)
                 break;
             case 0:
             case '?': usage(argv[0], 1);
-                      gdk_exit(0);
+                      exit(0);
         }
     }
 

@@ -1,9 +1,14 @@
-As of March 2025, this will be the last qiv release in the 2.3 series.
+As of end of March 2025, finally a GDK3 version of qiv is available.
 
-The next release will update GDK to version 3 and drop imlib2.
+By changing a flag in the Makefile qiv can still be built with GDK2.
 
-This might break some Imlib2 related features in the process,
-but we hope not too many and we'll try to bring them back.
+It drops the dependency on imlib2 and breaks some imlib2 related features,
+most of them will hopefully brought back soon.
+
+Currently not working:
+* Color, brightness, gamma adjustment.
+* transparency (still works on GDK2)
+* setting root window (still works partly on GDK2, but never worked with "modern" desktop environment)
 
 =================================================
 old TODO, good chance nothing of this will happen
