@@ -19,8 +19,8 @@
 #include <X11/extensions/xf86vmode.h> // for XF86VidModeGetModeLine
 */
 
-#define VERSION "3.0.0"
-#define VERSION_FULL "QIV - Quick Image Viewer v3.0.0 - http://qiv.spiegl.de/"
+#define VERSION "3.0.1"
+#define VERSION_FULL "QIV - Quick Image Viewer v3.0.1 - http://qiv.spiegl.de/"
 #define TRASH_DIR ".qiv-trash"
 #define SELECT_DIR ".qiv-select"
 #define SLIDE_DELAY 3000 /* milliseconds */

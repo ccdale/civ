@@ -1157,7 +1157,7 @@ void qiv_handle_event(GdkEvent *ev, gpointer data)
               gdk_keyboard_grab(q->win, FALSE, CurrentTime);
 #else
               GdkDisplay* display = gdk_display_get_default();
-              GList* device_manager = gdk_display_get_device_manager(display);
+              GdkDeviceManager* device_manager = gdk_display_get_device_manager(display);
               GdkDevice* pointer = gdk_device_manager_get_client_pointer(device_manager);
               gdk_device_grab(pointer, q->win, GDK_OWNERSHIP_NONE, FALSE,
                   GDK_BUTTON_PRESS_MASK | GDK_BUTTON_RELEASE_MASK | GDK_ENTER_NOTIFY_MASK |

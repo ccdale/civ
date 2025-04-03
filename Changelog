@@ -34,6 +34,11 @@ Authors:
   pw: Peter deWachter         <pdewacht@gmail.com>
   ap: Akos Pasztory           <akos.pasztory@gmail.com>
 
+
+3.0.1
+========
+  03.04.2025        [tw] Fix compilation problem with newer gdk3 versions
+                         (fixes issue #2, patch by arenevier)
 3.0.0
 ========
   31.03.2025        [tw] Migration to GDK3.
