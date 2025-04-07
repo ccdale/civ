@@ -35,6 +35,10 @@ Authors:
   ap: Akos Pasztory           <akos.pasztory@gmail.com>
 
 
+3.0.2pre
+========
+  07.04.2025        [tw] Replace some deprecated functions for gdk3 build
+
 3.0.1
 ========
   03.04.2025        [tw] Fix compilation problem with newer gdk3 versions

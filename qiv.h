@@ -19,8 +19,8 @@
 #include <X11/extensions/xf86vmode.h> // for XF86VidModeGetModeLine
 */
 
-#define VERSION "3.0.1"
-#define VERSION_FULL "QIV - Quick Image Viewer v3.0.1 - http://qiv.spiegl.de/"
+#define VERSION "3.0.2"
+#define VERSION_FULL "QIV - Quick Image Viewer v3.0.2 - http://qiv.spiegl.de/"
 #define TRASH_DIR ".qiv-trash"
 #define SELECT_DIR ".qiv-select"
 #define SLIDE_DELAY 3000 /* milliseconds */
@@ -199,6 +199,7 @@ extern void center_image(qiv_image *q);
 extern void correct_image_position(qiv_image *q);
 extern void hide_cursor(qiv_image *q);
 extern void show_cursor(qiv_image *q);
+extern void qiv_ungrab();
 extern void setup_magnify(qiv_image *, qiv_mgl *); // [lc]
 extern void update_magnify(qiv_image *, qiv_mgl *,int, gint, gint); // [lc]
 static inline void set_cairo_color(cairo_t *cr, u_int32_t col) {

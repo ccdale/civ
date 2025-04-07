@@ -444,8 +444,7 @@ void jump2image(char *cmd)
 
 void finish(int sig)
 {
-  gdk_pointer_ungrab(CurrentTime);
-  gdk_keyboard_ungrab(CurrentTime);
+  qiv_ungrab();
   dpms_enable();
   exit(0);
 }
