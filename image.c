@@ -653,14 +653,14 @@ void update_image(qiv_image *q, int mode)
       if (gdk_pixbuf_get_n_channels(q->pb) == 3){
           pb_tmp = gdk_pixbuf_scale_simple(q->pb, q->win_w, q->win_h, GDK_INTERP_BILINEAR);
       } else {
+#if GDK_MAJOR_VERSION < 3
           GdkPixbuf* pb_tmp2;
           pb_tmp2 = gdk_pixbuf_scale_simple(q->pb, q->win_w, q->win_h, GDK_INTERP_BILINEAR);
-#if GDK_MAJOR_VERSION < 3
           gdk_pixbuf_render_pixmap_and_mask_for_colormap (pb_tmp2, gdk_window_get_colormap(q->win), NULL, &mask, 128);
+          g_object_unref(pb_tmp2);
 #endif
           pb_tmp = gdk_pixbuf_composite_color_simple(q->pb, q->win_w, q->win_h, GDK_INTERP_BILINEAR,
                   255, 0x08, 0x00666666, 0x00aaaaaa);
-          g_object_unref(pb_tmp2);
       }
       gdk_cairo_set_source_pixbuf (cr, pb_tmp, 0, 0);
       //cairo_rectangle(cr, 0, 0, q->win_w, q->win_h);
@@ -684,7 +684,7 @@ void update_image(qiv_image *q, int mode)
           region = gdk_cairo_region_create_from_surface (surface);
           gdk_window_shape_combine_region(q->win, region, 0, 0);
           cairo_destroy(cr_m);
-          printf("combine shape\n");
+          //printf("combine shape\n");
 #endif
         }
         else
@@ -713,7 +713,7 @@ void update_image(qiv_image *q, int mode)
           cairo_destroy(cr_m);
           region = gdk_cairo_region_create_from_surface (surface);
           gdk_window_shape_combine_region(q->win, region, 0, 0);
-          printf("combine shape\n");
+          //printf("combine shape\n");
 #endif
           used_masks_before=1;
         }
@@ -969,8 +969,8 @@ void setup_magnify(qiv_image *q, qiv_mgl *m)
 
    m->win_w=300; m->win_h=200;
    m->zoom=2.0;
+   m->exposed=0;
 
-//   gdk_flush();
    gdk_window_get_root_origin(q->win, &m->frame_x, &m->frame_y);
 // printf("frame %d %d\n", m->frame_x, m->frame_y);
 

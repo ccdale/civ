@@ -246,6 +246,13 @@ void qiv_handle_event(GdkEvent *ev, gpointer data)
         else
           update_image(q, FULL_REDRAW);
       }
+      // redraw magnify windows on exposed event if it exists
+      if (magnify && !fullscreen && !magnify_img.exposed) {
+          gint xcur, ycur;
+          qiv_window_get_pointer(q, &xcur, &ycur);
+          update_magnify(q, &magnify_img, REDRAW, xcur, ycur);
+          magnify_img.exposed = 1;
+      }
       q->exposed = 1;
       break;
 

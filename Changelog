@@ -37,6 +37,7 @@ Authors:
 
 3.0.2pre
 ========
+  11.04.2025        [tw] Fix magnify window being empty on initial appearance
   07.04.2025        [tw] Replace some deprecated functions for gdk3 build
 
 3.0.1

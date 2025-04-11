@@ -78,8 +78,7 @@ typedef struct _qiv_mgl {
   gint win_x, win_y, win_w, win_h; /* window coordinates */
   gint frame_x, frame_y; /* UpLeft Corner of frame (titlebar included) of */
   double zoom;
-                         /* main qiv_image */
-//  int exposed;        /* window became visible */
+  int exposed;        /* window became visible */
 } qiv_mgl;  /* the magnifying glass [lc] */
 
 typedef struct _qiv_deletedfile {
