@@ -6,11 +6,8 @@ It drops the dependency on imlib2 and breaks some imlib2 related features,
 most of them will hopefully brought back soon.
 
 Currently not working:
-* Color, brightness, gamma adjustment.
 * transparency (still works on GDK2)
 * setting root window (still works partly on GDK2, but never worked with "modern" desktop environment)
-
-A lot of deprecation warnings need to be cleaned up.
 
 =================================================
 old TODO, good chance nothing of this will happen

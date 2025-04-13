@@ -1,6 +1,6 @@
 /*
   Module       : main.c
-  Purpose      : GDK/Imlib Quick Image Viewer (qiv)
+  Purpose      : GDK Quick Image Viewer (qiv)
   More         : see qiv README
   Homepage     : http://qiv.spiegl.de/
   Original     : http://www.klografx.net/qiv/
@@ -43,18 +43,6 @@ int main(int argc, char **argv)
   // is this still needed with imlib2 ??
   putenv("XLIB_SKIP_ARGB_VISUALS=1");
 
-/*
-  // [as] thinks that this is not portable enough
-  // [lc]
-  // I use a virtual screen of 1600x1200, and the resolution is 1024x768,
-  // so I changed how screen_[x,y] is obtained; it seems that gtk 1.2
-  // cannot give the geometry of viewport, so I borrowed from the source of
-  // xvidtune the code for calling XF86VidModeGetModeLine, this requires
-  // the linking option -lXxf86vm.
-  XF86VidModeModeLine modeline;
-  int dot_clock;
-*/
-
   /* Randomize seed for 'true' random */
   gettimeofday(&tv,NULL);
   srand(tv.tv_usec*1000000+tv.tv_sec);
@@ -78,7 +66,7 @@ int main(int argc, char **argv)
   }
 #ifdef SUPPORT_LCMS
   /* read profiles if provided */
-  if (cms_transform) 
+  if (cms_transform)
   {
     if (source_profile) {
       h_source_profile = cmsOpenProfileFromFile(source_profile, "r");
@@ -118,7 +106,7 @@ int main(int argc, char **argv)
 				       INTENT_PERCEPTUAL, 0);
 #endif
 
-  /* Load things from GDK/Imlib */
+  /* Load things from GDK */
 
   qiv_main_loop = g_main_loop_new(NULL, TRUE);
   screen_x = gdk_screen_width();

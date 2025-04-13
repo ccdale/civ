@@ -31,9 +31,9 @@
 #define COMMENT_FS 20  /* default fontsize if none is given */
 #define ARTIST_BG 0xBBBBBB
 #define ARTIST_FS 10  /* default fontsize if none is given */
-#define DEFAULT_BRIGHTNESS 256
-#define DEFAULT_CONTRAST 256
-#define DEFAULT_GAMMA 256
+#define DEFAULT_BRIGHTNESS 0
+#define DEFAULT_CONTRAST 0
+#define DEFAULT_GAMMA 0
 #define BUF_LEN 1024
 
 /* FILENAME_LEN is the maximum length of any path/filename that can be
@@ -43,7 +43,6 @@
 #define FILENAME_LEN 1024
 #define MAX_DELETE 1024
 
-/* [pw] Warning: qiv uses the imlib 1.x units. Not what imlib 2 wants. */
 typedef struct _qiv_color_modifier {
   int gamma, brightness, contrast;
 } qiv_color_modifier;
@@ -52,7 +51,7 @@ typedef struct _qiv_image {
   qiv_color_modifier mod; /* Image modifier (for brightness..) */
   GdkPixbuf *pb;
   GdkWindow *win; /* Main window for windowed and fullscreen mode */
-  int error; /* 1 if Imlib couldn't load image */
+  int error; /* 1 if image couldn't be loaded */
   gint win_x, win_y, win_w, win_h, mon_id; /* window co-ordinates */
   gint orig_w, orig_h; /* Size of original image in pixels */
 

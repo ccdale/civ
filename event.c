@@ -940,7 +940,10 @@ void qiv_handle_event(GdkEvent *ev, gpointer data)
 
           case 'B':
             snprintf(infotext, sizeof infotext, "(More brightness)");
-            q->mod.brightness += 8;
+            if(++q->mod.brightness > 50)
+            {
+                q->mod.brightness= 50;
+            }
             update_image(q, REDRAW);
             break;
 
@@ -948,7 +951,10 @@ void qiv_handle_event(GdkEvent *ev, gpointer data)
 
           case 'b':
             snprintf(infotext, sizeof infotext, "(Less brightness)");
-            q->mod.brightness -= 8;
+            if(--q->mod.brightness < -50)
+            {
+                q->mod.brightness= -50;
+            }
             update_image(q, REDRAW);
             break;
 
@@ -956,7 +962,10 @@ void qiv_handle_event(GdkEvent *ev, gpointer data)
 
           case 'C':
             snprintf(infotext, sizeof infotext, "(More contrast)");
-            q->mod.contrast += 8;
+            if(++q->mod.contrast > 100)
+            {
+               q->mod.contrast = 100;
+            }
             update_image(q, REDRAW);
             break;
 
@@ -964,7 +973,10 @@ void qiv_handle_event(GdkEvent *ev, gpointer data)
 
           case 'c':
             snprintf(infotext, sizeof infotext, "(Less contrast)");
-            q->mod.contrast -= 8;
+            if(--q->mod.contrast < -50)
+            {
+                q->mod.contrast = -50;
+            }
             update_image(q, REDRAW);
             break;
 
@@ -972,7 +984,10 @@ void qiv_handle_event(GdkEvent *ev, gpointer data)
 
           case 'G':
             snprintf(infotext, sizeof infotext, "(More gamma)");
-            q->mod.gamma += 8;
+            if(++q->mod.gamma > 100)
+            {
+                q->mod.gamma = 100;
+            }
             update_image(q, REDRAW);
             break;
 
@@ -980,7 +995,10 @@ void qiv_handle_event(GdkEvent *ev, gpointer data)
 
           case 'g':
             snprintf(infotext, sizeof infotext, "(Less gamma)");
-            q->mod.gamma -= 8;
+            if(--q->mod.gamma < -50)
+            {
+                q->mod.gamma = -50;
+            }
             update_image(q, REDRAW);
             break;
 

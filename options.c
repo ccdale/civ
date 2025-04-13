@@ -245,12 +245,12 @@ void options_read(int argc, char **argv, qiv_image *q)
         switch(c) {
             case 'a': do_grab=1;
                 break;
-            case 'b': q->mod.brightness = (checked_atoi(optarg)+32)*8;
-                if ((q->mod.brightness<0) || (q->mod.brightness>512))
+            case 'b': q->mod.brightness = checked_atoi(optarg);
+                if ((q->mod.brightness < -50) || (q->mod.brightness > 50))
                     usage(argv[0],1);
                 break;
-            case 'c': q->mod.contrast = (checked_atoi(optarg)+32)*8;
-                if ((q->mod.contrast<0) || (q->mod.contrast>512))
+            case 'c': q->mod.contrast = checked_atoi(optarg);
+                if ((q->mod.contrast < -50) || (q->mod.contrast > 100))
                     usage(argv[0],1);
                 break;
             case 'd': delay=(int) (checked_atof(optarg) * 1000);
@@ -266,8 +266,8 @@ void options_read(int argc, char **argv, qiv_image *q)
                 break;
             case 'f': fullscreen=1;
                 break;
-            case 'g': q->mod.gamma = (checked_atoi(optarg)+32)*8;
-                if ((q->mod.gamma<0) || (q->mod.gamma>512))
+            case 'g': q->mod.gamma = checked_atoi(optarg);
+                if ((q->mod.gamma < -50) || (q->mod.gamma > 100))
                     usage(argv[0],1);
                 break;
             case 'h': show_help(argv[0], 0); break;

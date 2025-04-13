@@ -17,13 +17,19 @@
 #include "qiv.h"
 #include "xmalloc.h"
 #include "qiv.xpm"
+#include "math.h"
+
 static void setup_win(qiv_image *);
+static void calc_color_map(qiv_image *q);
+static void apply_color_map(GdkPixbuf* pb);
 //static void setup_magnify(qiv_image *, qiv_mgl *); // [lc]
+
 static int used_masks_before=0;
 static struct timeval load_before, load_after;
 static double load_elapsed;
 static GdkCursor *cursor, *visible_cursor, *invisible_cursor;
-
+// color map lookup table for brightness, contrast and gamma adjust
+static uint8_t qiv_cm[256];
 
 int img_from_pixbuf_loader(char * image_name, int * has_alpha, GError ** err, qiv_image *q)
 {
@@ -117,10 +123,9 @@ int img_from_pixbuf_loader(char * image_name, int * has_alpha, GError ** err, qi
     return 0;
 }
 
-// small wrapper around pixbuf and imlib loader
+// small wrapper around pixbuf loader
 int load_image(char* image_name, int* has_alpha, qiv_image *q)
 {
-  //Imlib_Image * im = NULL;
   int im;
   GError * error = NULL;
 
@@ -128,7 +133,7 @@ int load_image(char* image_name, int* has_alpha, qiv_image *q)
 
   if(im != 0 && error != NULL)
   {
-    // Report GDK error to user if imlib failed, too
+    // Report GDK error to user if loading failed
     fprintf(stderr, "Unable to read file: %s\n", error->message);
   }
   if(error != NULL)
@@ -146,7 +151,6 @@ void qiv_load_image(qiv_image *q)
 {
   struct stat statbuf;
   const char * image_name = image_names[ image_idx];
-  //Imlib_Image * im=NULL;
   int im=0;
   int has_alpha=0, rot;
 
@@ -303,8 +307,6 @@ static void setup_win(qiv_image *q)
 
   gdk_window_set_icon_list(q->win, &icon_list);
   gdk_window_set_cursor(q->win, cursor);
-
-  //setup_imlib_for_drawable(GDK_DRAWABLE(q->win));
 }
 
 void hide_cursor(qiv_image *q)
@@ -475,8 +477,6 @@ void reload_image(qiv_image *q)
   int im;
   int has_alpha = 0;
 
-  //imlib_image_set_changes_on_disk();
-
   im = load_image(image_names[image_idx], &has_alpha, q);
 
   if (im && watch_file)
@@ -544,8 +544,6 @@ void reset_coords(qiv_image *q)
 
 void update_image(qiv_image *q, int mode)
 {
-  //static GdkPixmap * m = NULL;
-  //Pixmap x_pixmap, x_mask;
 #if GDK_MAJOR_VERSION < 3
   GdkBitmap *mask = NULL;
 #endif
@@ -587,7 +585,7 @@ void update_image(qiv_image *q, int mode)
                  image_names[image_idx], q->orig_w, q->orig_h,
                  myround( (1.0-(q->orig_w - q->win_w)/(double)q->orig_w)*100 / highDPIfactor ),
                  image_idx+1, images,
-                 q->mod.brightness/8-32, q->mod.contrast/8-32, q->mod.gamma/8-32, infotext);
+                 q->mod.brightness, q->mod.contrast, q->mod.gamma, infotext);
       snprintf(infotext, sizeof infotext, "(-)");
 
     } // mode == MOVED
@@ -602,7 +600,7 @@ void update_image(qiv_image *q, int mode)
                  image_names[image_idx], q->orig_w, q->orig_h,
                  myround( (1.0-(q->orig_w - q->win_w)/(double)q->orig_w)*100 / highDPIfactor ),
                  image_idx+1, images,
-                 q->mod.brightness/8-32, q->mod.contrast/8-32, q->mod.gamma/8-32, infotext, load_elapsed+elapsed);
+                 q->mod.brightness, q->mod.contrast, q->mod.gamma, infotext, load_elapsed+elapsed);
       snprintf(infotext, sizeof infotext, "(-)");
     }
   }
@@ -662,6 +660,13 @@ void update_image(qiv_image *q, int mode)
           pb_tmp = gdk_pixbuf_composite_color_simple(q->pb, q->win_w, q->win_h, GDK_INTERP_BILINEAR,
                   255, 0x08, 0x00666666, 0x00aaaaaa);
       }
+      if (q->mod.gamma != DEFAULT_GAMMA ||
+          q->mod.brightness != DEFAULT_BRIGHTNESS ||
+          q->mod.contrast != DEFAULT_CONTRAST) {
+          calc_color_map(q);
+          apply_color_map(pb_tmp);
+      }
+
       gdk_cairo_set_source_pixbuf (cr, pb_tmp, 0, 0);
       //cairo_rectangle(cr, 0, 0, q->win_w, q->win_h);
       cairo_paint(cr);
@@ -827,15 +832,22 @@ void update_image(qiv_image *q, int mode)
        if (gdk_pixbuf_get_n_channels(q->pb) == 3){
            pb_tmp = gdk_pixbuf_scale_simple(q->pb, q->win_w, q->win_h, GDK_INTERP_BILINEAR);
        } else {
+#if GDK_MAJOR_VERSION < 3
            GdkPixbuf* pb_tmp2;
            pb_tmp2 = gdk_pixbuf_scale_simple(q->pb, q->win_w, q->win_h, GDK_INTERP_BILINEAR);
-#if GDK_MAJOR_VERSION < 3
            gdk_pixbuf_render_pixmap_and_mask_for_colormap (pb_tmp2, gdk_window_get_colormap(q->win), NULL, &mask, 128);
-#endif
-           pb_tmp  = gdk_pixbuf_composite_color_simple(pb_tmp2, q->win_w, q->win_h, GDK_INTERP_BILINEAR,
-                      255, 0x08, 0x00666666, 0x00aaaaaa);
            g_object_unref(pb_tmp2);
+#endif
+           pb_tmp  = gdk_pixbuf_composite_color_simple(q->pb, q->win_w, q->win_h, GDK_INTERP_BILINEAR,
+                      255, 0x08, 0x00666666, 0x00aaaaaa);
        }
+       if (q->mod.gamma != DEFAULT_GAMMA ||
+           q->mod.brightness != DEFAULT_BRIGHTNESS ||
+           q->mod.contrast != DEFAULT_CONTRAST) {
+           calc_color_map(q);
+           apply_color_map(pb_tmp);
+       }
+
        gdk_cairo_set_source_pixbuf (cr, pb_tmp, q->win_x, q->win_y);
        g_object_unref(pb_tmp);
        /* remove or set transparency mask */
@@ -999,27 +1011,6 @@ void update_magnify(qiv_image *q, qiv_mgl *m, int mode, gint xcur, gint ycur)
   register  gint xx, yy;  // win_pos_x, win_pos_y;
   cairo_t *cr;
 
-/***********
-  if (mode == FULL_REDRAW) {
-//    printf("> update_magnify: FULL_REDRAW \n");
-    m->im=gdk_imlib_crop_and_clone_image(
-      q->im, 0, 0, m->win_w, m->win_h);
-    gdk_imlib_apply_image(m->im,m->win);
-
-    mgl_hints.min_width=m->win_w;
-    mgl_hints.max_width=m->win_w;
-    mgl_hints.min_height=m->win_h;
-    mgl_hints.max_height=m->win_h;
-
-//    gdk_window_set_hints(m->win, mgl_attr.x, mgl_attr.y,mglw,
-//                         mglw,mglh, mglh, GDK_HINT_POS | GDK_HINT_MIN_SIZE | GDK_HINT_MAX_SIZE);
-    gdk_window_set_hints(m->win, xcur+50, ycur-50-m->win_h,m->win_w,
-                         m->win_w,m->win_h, m->win_h, GDK_HINT_POS | GDK_HINT_MIN_SIZE | GDK_HINT_MAX_SIZE);
-//    gdk_window_move_resize(m->win,mgl_attr.x, mgl_attr.y, mglw, mglh);
-
-//    gdk_window_set_geometry_hints(magnify_img.win, &mgl_hints, GDK_HINT_POS );
-  }
-************/
   if (mode == REDRAW ) {
 
     /* scale position to original size */
@@ -1113,4 +1104,76 @@ void correct_image_position(qiv_image *q)
       q->win_y = screen_y - q->win_h;
   }
 //  g_print("after:  q->win_x = %d, q->win_y = %d, q->win_w = %d\n", q->win_x, q->win_y, q->win_w);
+}
+
+// Create lookup table to replace RGB pixel values on gamma, brightness, contrast adjustmants
+// It is done in a similar fashion as in Imlib2.
+// Gamma 1.0 is normal linear, 2.0 brightens and 0.5 darkens, gamma must be > 0.
+// Brightness 0 has no effect. -1.0 will turn all black and 1.0 will make everything white.
+// Contrast of 1.0 does nothing. 0.0 turns to gray, 2.0 doubles contrast.
+// Adjustments are kept in integer steps with 0 meaning no change and calculated into
+// corresponding float values here.
+static void calc_color_map(qiv_image *q)
+{
+   int  i;
+   float val;
+   float gamma, contrast, brightness;
+
+   // brightness adjust calculation
+   brightness = q->mod.brightness * 255 / 50.0f;
+
+   // parts of contrast and gamma adjust, which only needs calculation once
+   contrast = (q->mod.contrast + 50) / 50.0f;
+   gamma = (2 * q->mod.gamma + 100.0f) / 100.0f;
+   // Limit gamma to 0.01 minimum value
+   if (gamma < 0.01f)
+      gamma = 0.01f;
+
+   for(i = 0; i < 256; i++)
+   {
+        val = 1.0f * i;
+        // gamma calculation
+        if(q->mod.gamma)
+        {
+            val = powf((val / 255), (1 / gamma)) * 255;
+        }
+        // contrast calculation
+        if(q->mod.contrast)
+        {
+            val = (val - 127) * contrast + 127;
+        }
+        // adjust brightness
+        val += brightness;
+        // poor man's round function
+        val += 0.5f;
+        if (val < 0)
+           val = 0;
+        if (val > 255)
+           val = 255;
+        qiv_cm[i] = (uint8_t)val;
+   }
+}
+
+// replace pixel data with values from previously calculated lookup table
+static void apply_color_map(GdkPixbuf* pb)
+{
+    guchar* pixels;
+    int w, h, chan, rs;
+    int i, j;
+
+    pixels = gdk_pixbuf_get_pixels(pb);
+    w    = gdk_pixbuf_get_width(pb);
+    h    = gdk_pixbuf_get_height(pb);
+    rs   = gdk_pixbuf_get_rowstride(pb);
+    chan = gdk_pixbuf_get_n_channels(pb);
+
+    for(i=0; i < h; i++)
+    {
+        for(j=0; j < w * chan; j+=chan)
+        {
+            *(pixels + i*rs + j)   = qiv_cm[*(pixels + i*rs + j)];
+            *(pixels + i*rs + j+1) = qiv_cm[*(pixels + i*rs + j+1)];
+            *(pixels + i*rs + j+2) = qiv_cm[*(pixels + i*rs + j+2)];
+        }
+    }
 }
