@@ -723,7 +723,7 @@ int rreadfile(const char *filename)
     return images - before_count;
 }
 
-/*
+#if GDK_MAJOR_VERSION < 3
 gboolean color_alloc(const char *name, GdkColor *color)
 {
     gboolean result;
@@ -744,7 +744,7 @@ gboolean color_alloc(const char *name, GdkColor *color)
 
     return result;
 }
-*/
+#endif
 
 void swap(int *a, int *b)
 {

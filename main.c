@@ -169,6 +169,14 @@ int main(int argc, char **argv)
 
   max_rand_num = images;
 
+  /* get colors */
+#if GDK_MAJOR_VERSION < 3
+  cmap = gdk_colormap_get_system();
+  color_alloc(image_bg_spec, &image_bg);
+#else
+  gdk_rgba_parse(&image_bg, image_bg_spec);
+#endif
+
   /* Display first image first, except in random mode */
 
   if (random_order)

@@ -92,6 +92,13 @@ extern gint             screen_x, screen_y;
 extern gint             num_monitors;
 extern GdkScreen        *screen;
 extern GdkRectangle     *monitor;
+extern char             *image_bg_spec;
+#if GDK_MAJOR_VERSION < 3
+extern GdkColor         image_bg;
+extern GdkColormap      *cmap;
+#else
+extern GdkRGBA          image_bg;
+#endif
 extern int              images;
 extern char             **image_names;
 extern int              image_idx;
@@ -197,16 +204,16 @@ extern void center_image(qiv_image *q);
 extern void correct_image_position(qiv_image *q);
 extern void hide_cursor(qiv_image *q);
 extern void show_cursor(qiv_image *q);
-extern void qiv_ungrab();
 extern void setup_magnify(qiv_image *, qiv_mgl *); // [lc]
 extern void update_magnify(qiv_image *, qiv_mgl *,int, gint, gint); // [lc]
 static inline void set_cairo_color(cairo_t *cr, u_int32_t col) {
-  cairo_set_source_rgb(cr, (col >> 16)/256.0, ((col >> 8) & 0xff)/256.0, (col & 0xff)/256.0);
+  cairo_set_source_rgb(cr, (col >> 16)/255.0, ((col >> 8) & 0xff)/255.0, (col & 0xff)/255.0);
 }
 
 /* event.c */
 
 extern void qiv_handle_event(GdkEvent *, gpointer);
+extern void qiv_ungrab();
 
 /* options.c */
 
@@ -238,6 +245,6 @@ extern int find_image(int images, char **image_names, char *name);
 extern char **get_exif_values(char *filename);
 extern char *get_exif_artist(char *filename);
 #endif
-void dpms_check();
-void dpms_enable();
-void dpms_disable();
+extern void dpms_check();
+extern void dpms_enable();
+extern void dpms_disable();

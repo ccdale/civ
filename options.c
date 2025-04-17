@@ -281,8 +281,8 @@ void options_read(int argc, char **argv, qiv_image *q)
                 break;
             case 'n': filter=0;
                 break;
-/*            case 'o': image_bg_spec = optarg;
-                break;*/
+            case 'o': image_bg_spec = optarg;
+                break;
             case 'p': transparency=1;
                 break;
             case 'q': rotation=checked_atoi(optarg);

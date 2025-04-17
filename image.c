@@ -29,7 +29,7 @@ static struct timeval load_before, load_after;
 static double load_elapsed;
 static GdkCursor *cursor, *visible_cursor, *invisible_cursor;
 // color map lookup table for brightness, contrast and gamma adjust
-static uint8_t qiv_cm[256];
+static guchar qiv_cm[256];
 
 int img_from_pixbuf_loader(char * image_name, int * has_alpha, GError ** err, qiv_image *q)
 {
@@ -215,10 +215,6 @@ void qiv_load_image(qiv_image *q)
     set_desktop_image(q);
     qiv_exit(0);
   }
-
-  // This does not seem to be needed
-  /*gdk_window_set_background(q->win, im ? &image_bg : &error_bg);*/
-  /*printf("set background\n");*/
 
   gettimeofday(&load_after, 0);
   load_elapsed = ((load_after.tv_sec +  load_after.tv_usec / 1.0e6) -
@@ -783,22 +779,31 @@ void update_image(qiv_image *q, int mode)
   } // if (!fullscreen)
   else
   {
-# define statusbar_x monitor[q->mon_id].width
-# define statusbar_y monitor[q->mon_id].height
+#define statusbar_x monitor[q->mon_id].width
+#define statusbar_y monitor[q->mon_id].height
     if (mode == FULL_REDRAW) {
+      // fill window with bachground colour
 #if GDK_MAJOR_VERSION < 3
+      gdk_window_set_background(q->win, &image_bg);
       gdk_window_clear(q->win);
 #else
       cr = gdk_cairo_create (q->win);
-      set_cairo_color(cr, 0);
+      cairo_set_source_rgb(cr, image_bg.red, image_bg.green, image_bg.blue);
       cairo_rectangle(cr, 0, 0, monitor[q->mon_id].width, monitor[q->mon_id].height);
       cairo_fill (cr);
       cairo_destroy (cr);
 #endif
 
-    } else {
+    }
+    else
+    {
+      // repaint only areas covered by previous image
       cr = gdk_cairo_create (q->win);
-      set_cairo_color(cr, 0);
+#if GDK_MAJOR_VERSION < 3
+      cairo_set_source_rgb(cr, image_bg.red / 65535.0f, image_bg.green / 65535.0f, image_bg.blue / 65535.0f);
+#else
+      cairo_set_source_rgb(cr, image_bg.red, image_bg.green, image_bg.blue);
+#endif
       if (q->win_x > q->win_ox) {
         cairo_rectangle(cr, q->win_ox, q->win_oy, q->win_x - q->win_ox, q->win_oh);
         cairo_fill (cr);
@@ -808,18 +813,19 @@ void update_image(qiv_image *q, int mode)
         cairo_fill (cr);
       }
       if (q->win_x + q->win_w < q->win_ox + q->win_ow) {
-        cairo_rectangle(cr, q->win_x + q->win_w, q->win_oy, q->win_ox + q->win_ow, q->win_oh);
+        cairo_rectangle(cr, q->win_x + q->win_w, q->win_oy, q->win_ox - q->win_x + q->win_ow - q->win_w , q->win_oh);
         cairo_fill(cr);
       }
       if (q->win_y + q->win_h < q->win_oy + q->win_oh) {
-        cairo_rectangle(cr, q->win_ox, q->win_y + q->win_h, q->win_ow, q->win_oy + q->win_oh);
+        cairo_rectangle(cr, q->win_ox, q->win_y + q->win_h, q->win_ow, q->win_oy - q->win_y + q->win_oh - q->win_h);
         cairo_fill(cr);
       }
 
-      if (q->statusbar_was_on && (!statusbar_fullscreen ||
-                                  q->text_ow > q->text_w || q->text_oh > q->text_h)) {
-        cairo_rectangle(cr, statusbar_x-q->text_ow-9, statusbar_y-q->text_oh-9,
-                            q->text_ow+4, q->text_oh+4);
+      // repaint old statusbar with background color
+      if (q->statusbar_was_on && (!statusbar_fullscreen || q->text_ow > q->text_w || q->text_oh > q->text_h))
+      {
+        cairo_rectangle(cr, statusbar_x-q->text_ow-10, statusbar_y-q->text_oh-10,
+                            q->text_ow+5, q->text_oh+5);
         cairo_fill(cr);
       }
       cairo_destroy(cr);
@@ -1150,7 +1156,7 @@ static void calc_color_map(qiv_image *q)
            val = 0;
         if (val > 255)
            val = 255;
-        qiv_cm[i] = (uint8_t)val;
+        qiv_cm[i] = (guchar)val;
    }
 }
 
