@@ -7,7 +7,6 @@ most of them will hopefully brought back soon.
 
 Currently not working:
 * transparency (still works on GDK2)
-* setting root window (still works partly on GDK2, but never worked with "modern" desktop environment)
 
 =================================================
 old TODO, good chance nothing of this will happen
