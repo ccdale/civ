@@ -42,6 +42,8 @@ int main(int argc, char **argv)
   // [as] workaround for problem with X composite extension
   // is this still needed with imlib2 ??
   putenv("XLIB_SKIP_ARGB_VISUALS=1");
+  // set GDK backend to x11. Otherwise qiv won't work on wayland.
+  putenv("GDK_BACKEND=x11");
 
   /* Randomize seed for 'true' random */
   gettimeofday(&tv,NULL);

@@ -37,8 +37,9 @@ Authors:
 
 3.0.2pre
 ========
-  20.04.2024        [tw] Fix setting desktop image
-  17.04.2024        [tw] Bring back background colour setting for fullscreen
+  22.04.2025        [tw] Set gdk backend to X11
+  20.04.2025        [tw] Fix setting desktop image
+  17.04.2025        [tw] Bring back background colour setting for fullscreen
                          Fix small issue on fullscreen background painting
                          Minor cleanup
   13.04.2025        [tw] Bring back gamma/brightness/contrast adjustments
