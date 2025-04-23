@@ -1,3 +1,9 @@
+qiv (3.0.2) stable; urgency=medium
+
+  * new upstream version; see Changelog for details
+
+ -- Andy Spiegl <debian.andy@spiegl.de>  Wed, 23 Apr 2025 10:35:00 +0200
+
 qiv (3.0.1) stable; urgency=medium
 
   * new upstream version; see Changelog for details
