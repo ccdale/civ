@@ -37,6 +37,7 @@ Authors:
 
 3.0.2
 ========
+  12.07.2025        [tw] Merge Makefile patch from N. Parlant
   22.04.2025        [tw] Set gdk backend to X11
   20.04.2025        [tw] Fix setting desktop image
   17.04.2025        [tw] Bring back background colour setting for fullscreen
