@@ -71,7 +71,7 @@ static void qiv_grab(qiv_image *q)
 #else
    int ret;
    GdkSeat *seat;
-   seat = gdk_display_get_default_seat(gdk_display_get_default());
+   seat = gdk_display_get_default_seat(qiv_display);
    ret = gdk_seat_grab(seat, q->win, GDK_SEAT_CAPABILITY_KEYBOARD,
                          TRUE, NULL, NULL, NULL, NULL);
    if(ret != GDK_GRAB_SUCCESS)
@@ -87,7 +87,7 @@ void qiv_ungrab()
    gdk_keyboard_ungrab(GDK_CURRENT_TIME);
 #else
    GdkSeat *seat;
-   seat = gdk_display_get_default_seat(gdk_display_get_default());
+   seat = gdk_display_get_default_seat(qiv_display);
    gdk_seat_ungrab(seat);
 #endif
 }
@@ -98,7 +98,7 @@ static void qiv_window_get_pointer(qiv_image *q, gint *xcur, gint *ycur)
    gdk_window_get_pointer(q->win, xcur, ycur, NULL);
 #else
    GdkSeat *seat;
-   seat = gdk_display_get_default_seat(gdk_display_get_default());
+   seat = gdk_display_get_default_seat(qiv_display);
    gdk_window_get_device_position(q->win, gdk_seat_get_pointer(seat), xcur, ycur, NULL);
 #endif
 }
@@ -223,8 +223,11 @@ void qiv_handle_event(GdkEvent *ev, gpointer data)
     gdk_window_get_position(q->win, &q->win_x, &q->win_y);
 //    g_print("position   : q->win_x = %d, q->win_y = %d, q->win_w = %d, mon = %d, typ = %d\n", q->win_x, q->win_y, q->win_w,q->mon_id,ev->type);
   }
-  q->mon_id = gdk_screen_get_monitor_at_window(screen, q->win);
-
+#if GDK_MAJOR_VERSION < 3
+  q->mon_id = gdk_screen_get_monitor_at_window(qiv_screen, q->win);
+#else
+  q->mon_id = gdk_screen_get_monitor_at_window(gdk_screen_get_default(), q->win);
+#endif
   switch(ev->type) {
     case GDK_DELETE:
       qiv_exit(0);

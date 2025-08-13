@@ -42,9 +42,10 @@ int main(int argc, char **argv)
   // [as] workaround for problem with X composite extension
   // is this still needed with imlib2 ??
   putenv("XLIB_SKIP_ARGB_VISUALS=1");
+#if GDK_MAJOR_VERSION > 2
   // set GDK backend to x11. Otherwise qiv won't work on wayland.
-  putenv("GDK_BACKEND=x11");
-
+  gdk_set_allowed_backends("x11");
+#endif
   /* Randomize seed for 'true' random */
   gettimeofday(&tv,NULL);
   srand(tv.tv_usec*1000000+tv.tv_sec);
@@ -114,12 +115,21 @@ int main(int argc, char **argv)
   screen_x = gdk_screen_width();
   screen_y = gdk_screen_height();
 
-  screen  = gdk_screen_get_default();
-  num_monitors = gdk_screen_get_n_monitors(screen);
+  qiv_display = gdk_display_get_default();
+#if GDK_MAJOR_VERSION < 3
+  qiv_screen  = gdk_screen_get_default();
+  num_monitors = gdk_screen_get_n_monitors(qiv_screen);
+#else
+  num_monitors = gdk_display_get_n_monitors(qiv_display);
+#endif
   monitor = malloc( num_monitors * sizeof(GdkRectangle));
   for(i=0; i< num_monitors ; i++)
   {
-      gdk_screen_get_monitor_geometry(screen, i, &monitor[i]);
+#if GDK_MAJOR_VERSION < 3
+      gdk_screen_get_monitor_geometry(qiv_screen, i, &monitor[i]);
+#else
+      gdk_monitor_get_geometry(gdk_display_get_monitor(qiv_display, i), &monitor[i]);
+#endif
   }
 
   if(user_screen < num_monitors)
@@ -266,7 +276,7 @@ static gboolean qiv_handle_timer(gpointer data)
   if (*(int *)data || slide) {
     next_image(0);
     /* disable screensaver during slideshow */
-    XResetScreenSaver(gdk_x11_display_get_xdisplay(gdk_display_get_default()));
+    XResetScreenSaver(gdk_x11_display_get_xdisplay(qiv_display));
     qiv_load_image(&main_img);
   }
   return FALSE;

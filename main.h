@@ -6,7 +6,10 @@ char		infotext[BUF_LEN];
 GMainLoop	*qiv_main_loop;
 gint		screen_x, screen_y; /* Size of the screen in pixels */
 gint            num_monitors;
-GdkScreen       *screen;
+#if GDK_MAJOR_VERSION < 3
+GdkScreen       *qiv_screen;
+#endif
+GdkDisplay      *qiv_display;
 GdkRectangle    *monitor;
 
 #if GDK_MAJOR_VERSION < 3

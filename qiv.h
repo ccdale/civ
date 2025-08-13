@@ -19,8 +19,8 @@
 #include <X11/extensions/xf86vmode.h> // for XF86VidModeGetModeLine
 */
 
-#define VERSION "3.0.2"
-#define VERSION_FULL "QIV - Quick Image Viewer v3.0.2 - http://qiv.spiegl.de/"
+#define VERSION "3.0.3pre"
+#define VERSION_FULL "QIV - Quick Image Viewer v"VERSION" - http://qiv.spiegl.de/"
 #define TRASH_DIR ".qiv-trash"
 #define SELECT_DIR ".qiv-select"
 #define SLIDE_DELAY 3000 /* milliseconds */
@@ -90,7 +90,8 @@ extern char             infotext[BUF_LEN];
 extern GMainLoop        *qiv_main_loop;
 extern gint             screen_x, screen_y;
 extern gint             num_monitors;
-extern GdkScreen        *screen;
+extern GdkScreen        *qiv_screen;
+extern GdkDisplay       *qiv_display;
 extern GdkRectangle     *monitor;
 extern char             *image_bg_spec;
 #if GDK_MAJOR_VERSION < 3

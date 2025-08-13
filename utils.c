@@ -822,7 +822,7 @@ char *get_icc_profile(char *filename)
    */
   const char icc_string[]="ICC_PROFILE";
   const size_t icc_string_len = 12; // len includes terminating \0
-  size_t seq_id, seq_max;
+  size_t seq_id, seq_max = 0;
   const size_t icc_offset = 14; // len + 2 bytes for id + max_id
   int seq_size;
 
@@ -1138,7 +1138,7 @@ BOOL dpms_enabled = 0;
 void dpms_check()
 {
   int not_needed;
-  Display * disp = gdk_x11_display_get_xdisplay(gdk_display_get_default());
+  Display * disp = gdk_x11_display_get_xdisplay(qiv_display);
   CARD16 power_level;
 
   if(DPMSQueryExtension(disp, &not_needed, &not_needed))
@@ -1154,7 +1154,7 @@ void dpms_enable()
 {
   if(dpms_enabled)
   {
-    DPMSEnable(gdk_x11_display_get_xdisplay(gdk_display_get_default()));
+    DPMSEnable(gdk_x11_display_get_xdisplay(qiv_display));
   }
 }
 
@@ -1162,6 +1162,6 @@ void dpms_disable()
 {
   if(dpms_enabled)
   {
-    DPMSDisable(gdk_x11_display_get_xdisplay(gdk_display_get_default()));
+    DPMSDisable(gdk_x11_display_get_xdisplay(qiv_display));
   }
 }

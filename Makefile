@@ -12,8 +12,8 @@ COMMENT_FONT = "Monospace 20"
 ARTIST_FONT = "Monospace 10"
 
 # Cursor to use on qiv windows - see
-# /usr/X11R6/include/X11/cursorfont.h for more choices.
-CURSOR = 84
+# gdk/gdkcursor.h for more choices.
+CURSOR = GDK_MOUSE
 
 # Should image be centered on screen by default? 1=yes, 0=no.
 CENTER = 1
@@ -60,7 +60,7 @@ CFLAGS     ?= -O2 -Wall \
 	    -fcaller-saves -ffast-math -fno-strength-reduce \
 	    -fthread-jumps
 
-GDK_VERS := 3
+GDK_VERS ?= 3
 
 ifeq ($(GDK_VERS), 3)
 INCLUDES  := $(shell $(PKG_CONFIG) --cflags gdk-3.0 )
