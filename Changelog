@@ -37,6 +37,7 @@ Authors:
 
 3.0.3pre
 ========
+  17.08.2025        [tw] Improve window transparency setting
   13.08.2025        [tw] Remove some deprecated calls. Proper backend setting.
   12.07.2025        [tw] Merge Makefile patch from N. Parlant
 

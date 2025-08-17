@@ -5,8 +5,9 @@ By changing a flag in the Makefile qiv can still be built with GDK2.
 It drops the dependency on imlib2 and breaks some imlib2 related features,
 most of them will hopefully brought back soon.
 
-Currently not working:
-* transparency (still works on GDK2)
+Currently not 100% working:
+* transparency (depending on window manager and compositor it works sometimes
+  not correctly)
 
 =================================================
 old TODO, good chance nothing of this will happen
