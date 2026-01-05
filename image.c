@@ -1141,31 +1141,47 @@ void center_image(qiv_image *q)
 void correct_image_position(qiv_image *q)
 {
 //  g_print("before: q->win_x = %d, q->win_y = %d, q->win_w = %d\n", q->win_x, q->win_y, q->win_w);
+  int mon_w, mon_h, x,y;
+#if GDK_MAJOR_VERSION > 2
+  GdkRectangle geometry;
+
+  gdk_monitor_get_geometry(gdk_display_get_monitor_at_window(qiv_display, q->win), &geometry);
+  mon_w = geometry.width;
+  mon_h = geometry.height;
+  x     = geometry.x;
+  y     = geometry.y;
+#else
+  q->mon_id = gdk_screen_get_monitor_at_window(qiv_screen, q->win);
+  mon_w = monitor[q->mon_id].width;
+  mon_h = monitor[q->mon_id].height;
+  x     = monitor[q->mon_id].x;
+  y     = monitor[q->mon_id].y;
+ #endif
 
   /* try to keep inside the screen */
-  if (q->win_w < screen_x) {
-    if (q->win_x < 0)
-      q->win_x = 0;
-    if (q->win_x + q->win_w > screen_x)
-      q->win_x = screen_x - q->win_w;
+  if (q->win_w < mon_w) {
+    if (q->win_x < x)
+      q->win_x = x;
+    if (q->win_x + q->win_w > mon_w + x)
+      q->win_x = mon_w + x - q->win_w;
   } else {
-    if (q->win_x > 0)
-      q->win_x = 0;
-    if (q->win_x + q->win_w < screen_x)
-      q->win_x = screen_x - q->win_w;
+    if (q->win_x > x)
+      q->win_x = x;
+    if (q->win_x + q->win_w < mon_w + x)
+      q->win_x = mon_w - q->win_w + x;
   }
 
   /* don't leave ugly borders */
-  if (q->win_h < screen_y) {
-    if (q->win_y < 0)
-      q->win_y = 0;
-    if (q->win_y + q->win_h > screen_y)
-      q->win_y = screen_y - q->win_h;
+  if (q->win_h < mon_h) {
+    if (q->win_y < y)
+      q->win_y = y;
+    if (q->win_y + q->win_h > mon_h + y)
+      q->win_y = mon_h + y - q->win_h;
   } else {
-    if (q->win_y > 0)
-      q->win_y = 0;
-    if (q->win_y + q->win_h < screen_y)
-      q->win_y = screen_y - q->win_h;
+    if (q->win_y > y)
+      q->win_y = y;
+    if (q->win_y + q->win_h < mon_h + y)
+      q->win_y = mon_h - q->win_h + y;
   }
 //  g_print("after:  q->win_x = %d, q->win_y = %d, q->win_w = %d\n", q->win_x, q->win_y, q->win_w);
 }
