@@ -57,6 +57,11 @@ int main(int argc, char **argv)
   strncpy(select_dir, SELECT_DIR, sizeof select_dir);
   reset_mod(&main_img);
 
+  // need to be initialized to NULL
+  main_img.win = NULL;
+  main_img.pb = NULL;
+  magnify_img.win = NULL;
+
   options_read(argc, argv, &main_img);
 
   if (!images) { /* No images to display */
@@ -235,7 +240,8 @@ int main(int argc, char **argv)
 
 void qiv_exit(int code)
 {
-  destroy_image(&main_img);
+  G_UNREF_AND_NULL(main_img.pb);
+  G_UNREF_AND_NULL(main_img.win);
   dpms_enable();
 
   pango_font_description_free (fontdesc);

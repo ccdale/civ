@@ -129,6 +129,9 @@ int load_image(char* image_name, int* has_alpha, qiv_image *q)
   int im;
   GError * error = NULL;
 
+  // unref/free old pixbuf memory before loading new image
+  G_UNREF_AND_NULL(q->pb);
+
   im = img_from_pixbuf_loader(image_name, has_alpha, &error, q);
 
   if(im != 0 && error != NULL)
@@ -235,8 +238,8 @@ static void setup_win(qiv_image *q)
   GdkWindowAttr attr;
   static GList  icon_list = {NULL, NULL, NULL};
 
-  /*TODO: thw 25.5.24: should that even be here?*/
-  //destroy_image(q);
+  // unref/free old GdkWindow before creating new one
+  G_UNREF_AND_NULL(q->win);
 
   if (!fullscreen) {
     attr.window_type=GDK_WINDOW_TOPLEVEL;
@@ -1026,18 +1029,6 @@ void reset_mod(qiv_image *q)
   q->mod.gamma = default_gamma;
 }
 
-void destroy_image(qiv_image *q)
-{
-  //printf("destroy image\n");
-  if (q->win) g_object_unref(q->win);
-  q->win = NULL;
-
-  if(!first) {
-     if (q->pb) g_object_unref(q->pb);
-     q->pb = NULL;
-  }
-}
-
 void setup_magnify(qiv_image *q, qiv_mgl *m)
 {
    GdkWindowAttr mgl_attr;
@@ -1046,6 +1037,7 @@ void setup_magnify(qiv_image *q, qiv_mgl *m)
    m->win_w=300; m->win_h=200;
    m->zoom=2.0;
    m->exposed=0;
+   G_UNREF_AND_NULL(m->win);
 
    gdk_window_get_root_origin(q->win, &m->frame_x, &m->frame_y);
 // printf("frame %d %d\n", m->frame_x, m->frame_y);

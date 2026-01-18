@@ -37,6 +37,7 @@ Authors:
 
 3.0.3pre
 ========
+  18.01.2026        [tw] Fix some memory leaks (fixes issue #14)
   05.01.2026        [tw] Improve image position adjusting on multimonitor setup
   17.08.2025        [tw] Improve window transparency setting
   13.08.2025        [tw] Remove some deprecated calls. Proper backend setting.

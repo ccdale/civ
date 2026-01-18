@@ -176,6 +176,9 @@ extern int cms_transform;
 extern char *get_icc_profile(char *filename);
 #endif
 
+/* convenience wrapper, unref/free and set GDK object to zero if not null */
+#define G_UNREF_AND_NULL(x) if( (x) != NULL) { g_object_unref( (x) ); (x) = NULL; }
+
 /* main.c */
 
 extern void qiv_exit(int);
@@ -200,7 +203,6 @@ extern void reset_coords(qiv_image *);
 extern void check_size(qiv_image *, gint);
 extern void update_image(qiv_image *, int);
 extern void reset_mod(qiv_image *);
-extern void destroy_image(qiv_image *q);
 extern void center_image(qiv_image *q);
 extern void correct_image_position(qiv_image *q);
 extern void hide_cursor(qiv_image *q);
