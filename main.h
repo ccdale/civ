@@ -205,17 +205,20 @@ const char *image_extensions[] = {
 #ifdef EXTN_ICO
     ".ico",
 #endif
+#ifdef EXTN_ICNS
+    ".icns",
+#endif
 #ifdef EXTN_WMF
     ".wmf",
 #endif
 #ifdef EXTN_SVG
-    ".svg",
+    ".svg", ".svgz",
 #endif
 #ifdef EXTN_WEBP
     ".webp",
 #endif
 #ifdef EXTN_HEIF
-    ".heic", ".heif",
+    ".heic", ".heif", ".avif",
 #endif
     NULL
 };
@@ -242,7 +245,7 @@ const char *image_magic[] = {
   "Netpbm PPM",
 #endif
 #ifdef EXTN_BMP
-  "PC bitmap data",
+  "PC bitmap",
 #endif
 #ifdef EXTN_TGA
   "Targa image data",
@@ -256,11 +259,15 @@ const char *image_magic[] = {
 #ifdef EXTN_ICO
   "MS Windows icon resource",
 #endif
+#ifdef EXTN_ICNS
+  "Mac OS X icon",
+#endif
 #ifdef EXTN_WEBP
   "RIFF (little-endian) data, Web/P image",
 #endif
 #ifdef EXTN_HEIF
   "ISO Media, HEIF Image",
+  "ISO Media, AVIF Image",
 #endif
  NULL
 };

@@ -12,7 +12,10 @@ image/x-ms-bmp; qiv -tfi %s; description="BMP Image"; test=test "$DISPLAY"; name
 image/x-rgb; qiv -tfi %s; description="RGB Image"; test=test "$DISPLAY"; nametemplate=%s.rgb; priority=4
 image/png; qiv -tfi %s; description="PNG Image"; test=test "$DISPLAY"; nametemplate=%s.png; priority=4
 image/pcx; qiv -tfi %s; description="PCX Image"; test=test "$DISPLAY"; nametemplate=%s.pcx; priority=4
-image/pm; qiv -tfi %s; description="PM Image"; test=test "$DISPLAY"; nametemplate=%s.pm; priority=4
 image/svg+xml; qiv -tfi %s; description="SVG Image"; test=test "$DISPLAY"; nametemplate=%s.svg; priority=4
 image/webp; qiv -tfi %s; description="WEBP Image"; test=test "$DISPLAY"; nametemplate=%s.webp; priority=4
 image/heic; qiv -tfi %s; description="HEIC Image"; test=test "$DISPLAY"; nametemplate=%s.heic; priority=4
+image/heif; qiv -tfi %s; description="HEIC Image"; test=test "$DISPLAY"; nametemplate=%s.heif; priority=4
+image/avif; qiv -tfi %s; description="AVIF Image"; test=test "$DISPLAY"; nametemplate=%s.avif; priority=4
+image/vnd.microsoft.icon; qiv -tfi %s; description="ICO Image"; test=test "$DISPLAY"; nametemplate=%s.ico; priority=4
+image/x-icns; qiv -tfi %s; description="ICNS Image"; test=test "$DISPLAY"; nametemplate=%s.icns; priority=4

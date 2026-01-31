@@ -37,6 +37,7 @@ Authors:
 
 3.0.3pre
 ========
+  31.01.2026        [tw] Some improvements on file type detection
   18.01.2026        [tw] Fix some memory leaks (fixes issue #14)
   05.01.2026        [tw] Improve image position adjusting on multimonitor setup
   17.08.2025        [tw] Improve window transparency setting
