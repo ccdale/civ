@@ -540,7 +540,11 @@ void show_help(char *name, int exit_status)
           "    --maxpect, -m          Zoom to screen size and preserve aspect ratio\n"
           "    --merged_case_sort, -M Sort filenames with AaBbCc... alpha order\n"
           "    --mtime_sort, -K       Sort files by their modification time\n"
+#if FILTER == 0
+          "    --filter, -n           Filter images by extension\n"
+#else
           "    --no_filter, -n        Do not filter images by extension\n"
+#endif
           "    --no_statusbar, -i     Disable statusbar\n"
           "    --statusbar, -I        Enable statusbar\n"
           "    --showJPEGcomments, -J Enable display of JPEG comments\n"
@@ -585,10 +589,17 @@ void show_help(char *name, int exit_status)
     for (i=0; helpkeys[i]; i++)
         g_print("    %s\n", helpkeys[i]);
 
+#if HAVE_MAGIC
+    g_print("\nValid image extensions:");
+#else
     g_print("\nValid image extensions:\nUse --no_filter/-n to disable");
-
+#endif
     for (i=0; image_extensions[i]; i++)
 	g_print("%s%s", (i%8) ? " " : "\n    ", image_extensions[i]);
+#if HAVE_MAGIC
+    g_print("\nCompiled with libmagic, qiv will try to autodetect these file types");
+    g_print("\nUse --no_filter/-n to disable");
+#endif
     g_print("\n\n");
 
     g_print("Homepage: http://qiv.spiegl.de/\n"

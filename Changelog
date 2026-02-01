@@ -37,6 +37,8 @@ Authors:
 
 3.0.3pre
 ========
+  01.02.2026        [tw] Add option to reenable filter by cmdline option
+                         if compiled with FILTER=0
   31.01.2026        [tw] Some improvements on file type detection
   18.01.2026        [tw] Fix some memory leaks (fixes issue #14)
   05.01.2026        [tw] Improve image position adjusting on multimonitor setup

@@ -18,7 +18,7 @@ CURSOR = GDK_MOUSE
 # Should image be centered on screen by default? 1=yes, 0=no.
 CENTER = 1
 
-# Should images be filtered by extension? 1=yes, 0=no.
+# Should images be filtered by extension and libmagic? 1=yes, 0=no.
 FILTER = 1
 
 # This sets the file extentions to filter on (other file types will be

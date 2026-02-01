@@ -45,7 +45,11 @@ static struct option long_options[] =
     {"autorotate",       0, NULL, 'l'},
 #endif
     {"maxpect",          0, NULL, 'm'},
+#if FILTER == 0
+    {"filter",           0, NULL, 'n'},
+#else
     {"no_filter",        0, NULL, 'n'},
+#endif
     {"bg_color",         1, NULL, 'o'},
     {"transparency",     0, NULL, 'p'},
     {"rotate",           1, NULL, 'q'},
@@ -279,7 +283,12 @@ void options_read(int argc, char **argv, qiv_image *q)
 #endif
             case 'm': maxpect=1;
                 break;
-            case 'n': filter=0;
+            case 'n':
+#if FILTER == 0
+                filter=1;
+#else
+                filter=0;
+#endif
                 break;
             case 'o': image_bg_spec = optarg;
                 break;
