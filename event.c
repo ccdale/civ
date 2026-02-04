@@ -142,6 +142,11 @@ void qiv_display_text_window(qiv_image *q, const char *infotextdisplay,
   int ascent;
   int descent;
   cairo_t *cr;
+#if GDK_MAJOR_VERSION > 2
+  GdkDrawingContext *dc;
+  cairo_region_t* c_reg;
+  cairo_rectangle_int_t c_rect = {0, 0, 0, 0};
+#endif
 
   ascent  = PANGO_PIXELS(pango_font_metrics_get_ascent(metrics));
   descent = PANGO_PIXELS(pango_font_metrics_get_descent(metrics));
@@ -176,8 +181,15 @@ void qiv_display_text_window(qiv_image *q, const char *infotextdisplay,
   text_left = width/2 - text_w/2 - 4;
   if (text_left < 2)  text_left = 2;            /* if window/screen is smaller than text */
 
-  cr = gdk_cairo_create (q->win);
-
+#if GDK_MAJOR_VERSION < 3
+    cr = gdk_cairo_create(q->win);
+#else
+    c_rect.width  = width;
+    c_rect.height = height;
+    c_reg = cairo_region_create_rectangle(&c_rect);
+    dc = gdk_window_begin_draw_frame(q->win, c_reg);
+    cr = gdk_drawing_context_get_cairo_context(dc);
+#endif
   set_cairo_color(cr, 0);
   cairo_rectangle(cr, text_left, height/2 - text_h/2 - 4, text_w+7, text_h+7);
   cairo_fill (cr);
@@ -198,8 +210,12 @@ void qiv_display_text_window(qiv_image *q, const char *infotextdisplay,
   pango_layout_get_pixel_size (layout, &temp, NULL);
   cairo_move_to (cr, width/2 - temp/2, height/2 - text_h/2 - descent + (i+1)*(ascent + descent));
   pango_cairo_show_layout(cr, layout);
-  cairo_destroy(cr);
   displaying_textwindow = TRUE;
+#if GDK_MAJOR_VERSION < 3
+  cairo_destroy (cr);
+#else
+  gdk_window_end_draw_frame(q->win, dc);
+#endif
 
   /* print also on console */
   if (0) {

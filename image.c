@@ -388,6 +388,9 @@ void set_desktop_image(qiv_image *q)
   cairo_t *cr;
   GdkPixbuf* pb_tmp;
   cairo_surface_t *pattern_surface;
+  GdkDrawingContext *dc;
+  cairo_region_t* c_reg;
+  cairo_rectangle_int_t c_rect = {0, 0, 0, 0};
 
   if (to_root_s)
   {
@@ -413,7 +416,7 @@ void set_desktop_image(qiv_image *q)
     else
     {
       // fill with tiling
-      pb_tmp = gdk_pixbuf_new(GDK_COLORSPACE_RGB, gdk_pixbuf_get_has_alpha(q->pb), 8, root_w, root_w);
+      pb_tmp = gdk_pixbuf_new(GDK_COLORSPACE_RGB, gdk_pixbuf_get_has_alpha(q->pb), 8, root_w, root_h);
     }
     gdk_pixbuf_copy_area(q->pb, 0, 0, q->win_w, q->win_h, pb_tmp, root_x, root_y);
   }
@@ -435,17 +438,23 @@ void set_desktop_image(qiv_image *q)
   cairo_pattern_t *pattern;
   pattern = cairo_pattern_create_for_surface(pattern_surface);
   cairo_pattern_set_extend(pattern, CAIRO_EXTEND_REPEAT);
-
+// disable deprecation warning due to lack of proper alternative
+G_GNUC_BEGIN_IGNORE_DEPRECATIONS
   gdk_window_set_background_pattern(root_win, pattern);
+G_GNUC_END_IGNORE_DEPRECATIONS
 
-  cr = gdk_cairo_create(root_win);
+  c_rect.width  = screen_x;
+  c_rect.height = screen_y;
+  c_reg = cairo_region_create_rectangle(&c_rect);
+  dc = gdk_window_begin_draw_frame(root_win, c_reg);
+  cr = gdk_drawing_context_get_cairo_context(dc);
   cairo_set_source(cr, pattern);
   cairo_paint(cr);
-  cairo_destroy(cr);
 
   cairo_pattern_destroy(pattern);
   cairo_surface_destroy(pattern_surface);
   g_object_unref(pb_tmp);
+  gdk_window_end_draw_frame(root_win, dc);
 
   gdk_display_flush(qiv_display);
 
@@ -620,6 +629,10 @@ void update_image(qiv_image *q, int mode)
 {
 #if GDK_MAJOR_VERSION < 3
   GdkBitmap *mask = NULL;
+#else
+  GdkDrawingContext *dc;
+  cairo_region_t* c_reg;
+  cairo_rectangle_int_t c_rect = {0, 0, 0, 0};
 #endif
   double elapsed=0;
   int i;
@@ -718,9 +731,17 @@ void update_image(qiv_image *q, int mode)
 
     if(mode != MIN_REDRAW)
        gdk_window_move_resize(q->win, q->win_x, q->win_y, q->win_w, q->win_h);
+
+#if GDK_MAJOR_VERSION < 3
+    cr = gdk_cairo_create(q->win);
+#else
+    c_rect.width  = q->win_w;
+    c_rect.height = q->win_h;
+    c_reg = cairo_region_create_rectangle(&c_rect);
+    dc = gdk_window_begin_draw_frame(q->win, c_reg);
+    cr = gdk_drawing_context_get_cairo_context(dc);
+#endif
     if (!q->error) {
-      //gdk_window_set_back_pixmap(q->win, q->p, FALSE);
-      cr = gdk_cairo_create(q->win);
 
       if (gdk_pixbuf_get_n_channels(q->pb) == 3 || transparency ){
           pb_tmp = gdk_pixbuf_scale_simple(q->pb, q->win_w, q->win_h, GDK_INTERP_BILINEAR);
@@ -736,9 +757,8 @@ void update_image(qiv_image *q, int mode)
       }
 
       gdk_cairo_set_source_pixbuf (cr, pb_tmp, 0, 0);
-      //cairo_rectangle(cr, 0, 0, q->win_w, q->win_h);
       cairo_paint(cr);
-      cairo_destroy(cr);
+
       /* remove or set transparency mask */
       if (transparency && (gdk_pixbuf_get_n_channels(q->pb) == 4)) {
 #if GDK_MAJOR_VERSION < 3
@@ -785,8 +805,6 @@ void update_image(qiv_image *q, int mode)
 #ifdef DEBUG
         g_print("*** print statusbar at (%d, %d)\n", MAX(2,q->win_w-q->text_w-10), MAX(2,q->win_h-q->text_h-10));
 #endif
-      cr = gdk_cairo_create (q->win);
-
       set_cairo_color(cr, 0);
       cairo_rectangle(cr, MAX(2,q->win_w-q->text_w-10), MAX(2,q->win_h-q->text_h-10),  q->text_w+5, q->text_h+5);
       cairo_fill (cr);
@@ -798,13 +816,10 @@ void update_image(qiv_image *q, int mode)
       set_cairo_color(cr, 0);
       cairo_move_to (cr, MAX(5,q->win_w-q->text_w-7),  MAX(5,q->win_h-7-q->text_h));
       pango_cairo_show_layout(cr, layout);
-
-      cairo_destroy (cr);
     }
 
     if(comment && comment_window) {
       /* draw comment */
-      cr = gdk_cairo_create (q->win);
       set_cairo_color(cr, 0);
       cairo_rectangle(cr, 25, MAX(5,q->win_h-q->comment_h-29), q->comment_w+5, q->comment_h+5);
       cairo_fill (cr);
@@ -814,12 +829,10 @@ void update_image(qiv_image *q, int mode)
       set_cairo_color(cr, 0);
       cairo_move_to (cr, 27, MAX(5,q->win_h - 26 - q->comment_h));
       pango_cairo_show_layout(cr, layoutComment);
-      cairo_destroy (cr);
     }
 
     if(artist && artist_window && strcmp(artist, artist_ignore)) {
       /* draw artist name in top left corner */
-      cr = gdk_cairo_create (q->win);
       set_cairo_color(cr, 0);
       cairo_rectangle(cr, 15, 15, q->artist_w+5, q->artist_h+5);
       cairo_fill (cr);
@@ -829,12 +842,26 @@ void update_image(qiv_image *q, int mode)
       set_cairo_color(cr, 0);
       cairo_move_to (cr, 17, 17);
       pango_cairo_show_layout(cr, layoutArtist);
-      cairo_destroy (cr);
     }
+
+#if GDK_MAJOR_VERSION < 3
+    cairo_destroy (cr);
+#else
+    gdk_window_end_draw_frame(q->win, dc);
+#endif
 
   } // if (!fullscreen)
   else
   {
+#if GDK_MAJOR_VERSION < 3
+    cr = gdk_cairo_create (q->win);
+#else
+    c_rect.width  = monitor[q->mon_id].width;
+    c_rect.height = monitor[q->mon_id].height;
+    c_reg = cairo_region_create_rectangle(&c_rect);
+    dc = gdk_window_begin_draw_frame(q->win, c_reg);
+    cr = gdk_drawing_context_get_cairo_context(dc);
+#endif
 #define statusbar_x monitor[q->mon_id].width
 #define statusbar_y monitor[q->mon_id].height
     if (mode == FULL_REDRAW) {
@@ -843,18 +870,15 @@ void update_image(qiv_image *q, int mode)
       gdk_window_set_background(q->win, &image_bg);
       gdk_window_clear(q->win);
 #else
-      cr = gdk_cairo_create (q->win);
       cairo_set_source_rgb(cr, image_bg.red, image_bg.green, image_bg.blue);
       cairo_rectangle(cr, 0, 0, monitor[q->mon_id].width, monitor[q->mon_id].height);
       cairo_fill (cr);
-      cairo_destroy (cr);
 #endif
 
     }
     else
     {
       // repaint only areas covered by previous image
-      cr = gdk_cairo_create (q->win);
 #if GDK_MAJOR_VERSION < 3
       cairo_set_source_rgb(cr, image_bg.red / 65535.0f, image_bg.green / 65535.0f, image_bg.blue / 65535.0f);
 #else
@@ -884,12 +908,9 @@ void update_image(qiv_image *q, int mode)
                             q->text_ow+5, q->text_oh+5);
         cairo_fill(cr);
       }
-      cairo_destroy(cr);
     }
 
     if (!q->error){
-       cr = gdk_cairo_create (q->win);
-
        if (gdk_pixbuf_get_n_channels(q->pb) == 3 || transparency){
            pb_tmp = gdk_pixbuf_scale_simple(q->pb, q->win_w, q->win_h, GDK_INTERP_BILINEAR);
        } else {
@@ -941,14 +962,12 @@ void update_image(qiv_image *q, int mode)
                used_masks_before=0;
            }
        }
-       cairo_rectangle(cr, 0, 0, q->win_w, q->win_h);
+       //cairo_rectangle(cr, 0, 0, q->win_w, q->win_h);
        cairo_paint(cr);
-       cairo_destroy (cr);
        g_object_unref(pb_tmp);
     }
 
     if (statusbar_fullscreen) {
-      cr = gdk_cairo_create (q->win);
       set_cairo_color(cr, 0);
       cairo_rectangle(cr, statusbar_x-q->text_w-10, statusbar_y-q->text_h-10, q->text_w+5, q->text_h+5);
       cairo_fill(cr);
@@ -960,12 +979,10 @@ void update_image(qiv_image *q, int mode)
       set_cairo_color(cr, 0);
       cairo_move_to(cr, statusbar_x-q->text_w-7, statusbar_y-7-q->text_h);
       pango_cairo_show_layout(cr, layout);
-      cairo_destroy (cr);
     }
 
     if(comment && comment_window) {
       /* draw comment */
-      cr = gdk_cairo_create (q->win);
       set_cairo_color(cr, 0);
       cairo_rectangle(cr, 25, statusbar_y - q->comment_h - 30,
                          q->comment_w + 5, q->comment_h + 5);
@@ -979,12 +996,10 @@ void update_image(qiv_image *q, int mode)
       set_cairo_color(cr, 0);
       cairo_move_to (cr,  27, statusbar_y - 27 - q->comment_h);
       pango_cairo_show_layout(cr, layoutComment);
-      cairo_destroy (cr);
     }
 
     if(artist && artist_window && strcmp(artist, artist_ignore)) {
       /* draw artist name in top left corner*/
-      cr = gdk_cairo_create (q->win);
       set_cairo_color(cr, 0);
       cairo_rectangle(cr, 15, 15, q->artist_w + 5, q->artist_h + 5);
       cairo_fill(cr);
@@ -996,7 +1011,6 @@ void update_image(qiv_image *q, int mode)
       set_cairo_color(cr, 0);
       cairo_move_to (cr,  17, 17);
       pango_cairo_show_layout(cr, layoutArtist);
-      cairo_destroy (cr);
     }
 
     q->win_ox = q->win_x;
@@ -1007,6 +1021,11 @@ void update_image(qiv_image *q, int mode)
     q->text_oh = q->text_h;
     q->statusbar_was_on = statusbar_fullscreen;
 
+#if GDK_MAJOR_VERSION < 3
+    cairo_destroy(cr);
+#else
+    gdk_window_end_draw_frame(q->win, dc);
+#endif
     if(first) {
       gdk_window_show(q->win);
       first = 0;
@@ -1066,6 +1085,11 @@ void update_magnify(qiv_image *q, qiv_mgl *m, int mode, gint xcur, gint ycur)
 //   GdkGeometry mgl_hints;
   register  gint xx, yy;  // win_pos_x, win_pos_y;
   cairo_t *cr;
+#if GDK_MAJOR_VERSION > 2
+  GdkDrawingContext *dc;
+  cairo_region_t* c_reg;
+  cairo_rectangle_int_t c_rect = {0, 0, 0, 0};
+#endif
 
   if (mode == REDRAW ) {
 
@@ -1091,11 +1115,23 @@ void update_magnify(qiv_image *q, qiv_mgl *m, int mode, gint xcur, gint ycur)
         xx=0;
     }
 
+#if GDK_MAJOR_VERSION < 3
     cr = gdk_cairo_create(m->win);
+#else
+    c_rect.width  = m->win_w;
+    c_rect.height = m->win_h;
+    c_reg = cairo_region_create_rectangle(&c_rect);
+    dc = gdk_window_begin_draw_frame(m->win, c_reg);
+    cr = gdk_drawing_context_get_cairo_context(dc);
+#endif
     cairo_scale(cr, m->zoom, m->zoom);
     gdk_cairo_set_source_pixbuf(cr, q->pb, -xx, -yy);
     cairo_paint(cr);
+#if GDK_MAJOR_VERSION < 3
     cairo_destroy(cr);
+#else
+    gdk_window_end_draw_frame(m->win, dc);
+#endif
     gdk_window_show(m->win);
 
     xx= m->frame_x + xcur - 50 - m->win_w;
@@ -1134,7 +1170,13 @@ void correct_image_position(qiv_image *q)
 {
 //  g_print("before: q->win_x = %d, q->win_y = %d, q->win_w = %d\n", q->win_x, q->win_y, q->win_w);
   int mon_w, mon_h, x,y;
-#if GDK_MAJOR_VERSION > 2
+#if GDK_MAJOR_VERSION < 3
+  q->mon_id = gdk_screen_get_monitor_at_window(qiv_screen, q->win);
+  mon_w = monitor[q->mon_id].width;
+  mon_h = monitor[q->mon_id].height;
+  x     = monitor[q->mon_id].x;
+  y     = monitor[q->mon_id].y;
+#else
   GdkRectangle geometry;
 
   gdk_monitor_get_geometry(gdk_display_get_monitor_at_window(qiv_display, q->win), &geometry);
@@ -1142,13 +1184,7 @@ void correct_image_position(qiv_image *q)
   mon_h = geometry.height;
   x     = geometry.x;
   y     = geometry.y;
-#else
-  q->mon_id = gdk_screen_get_monitor_at_window(qiv_screen, q->win);
-  mon_w = monitor[q->mon_id].width;
-  mon_h = monitor[q->mon_id].height;
-  x     = monitor[q->mon_id].x;
-  y     = monitor[q->mon_id].y;
- #endif
+#endif
 
   /* try to keep inside the screen */
   if (q->win_w < mon_w) {

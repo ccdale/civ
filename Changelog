@@ -37,6 +37,7 @@ Authors:
 
 3.0.3pre
 ========
+  04.02.2026        [tw] Replace deprecated gdk_cairo_create() calls
   01.02.2026        [tw] Add option to reenable filter by cmdline option
                          if compiled with FILTER=0
   31.01.2026        [tw] Some improvements on file type detection
