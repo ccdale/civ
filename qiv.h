@@ -7,18 +7,6 @@
 #include <jpeglib.h>
 #endif
 
-/*
-  // [as] thinks that this is not portable enough
-  // [lc]
-  // I use a virtual screen of 1600x1200, and the resolution is 1024x768,
-  // so I changed how screen_[x,y] is obtained; it seems that gtk 1.2
-  // cannot give the geometry of viewport, so I borrowed from the source of
-  // xvidtune the code for calling XF86VidModeGetModeLine, this requires
-  // the linking option -lXxf86vm.
-#include <X11/Xlib.h>
-#include <X11/extensions/xf86vmode.h> // for XF86VidModeGetModeLine
-*/
-
 #define VERSION "3.0.3pre"
 #define VERSION_FULL "QIV - Quick Image Viewer v"VERSION" - http://qiv.spiegl.de/"
 #define TRASH_DIR ".qiv-trash"
@@ -88,7 +76,6 @@ typedef struct _qiv_deletedfile {
 extern int              first;
 extern char             infotext[BUF_LEN];
 extern GMainLoop        *qiv_main_loop;
-extern gint             screen_x, screen_y;
 extern gint             num_monitors;
 extern GdkScreen        *qiv_screen;
 extern GdkDisplay       *qiv_display;

@@ -4,7 +4,6 @@
 int		first = 1; /* TRUE if this is first image or after fullscreen or iconifying */
 char		infotext[BUF_LEN];
 GMainLoop	*qiv_main_loop;
-gint		screen_x, screen_y; /* Size of the screen in pixels */
 gint            num_monitors;
 #if GDK_MAJOR_VERSION < 3
 GdkScreen       *qiv_screen;

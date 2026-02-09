@@ -117,8 +117,6 @@ int main(int argc, char **argv)
   /* Load things from GDK */
 
   qiv_main_loop = g_main_loop_new(NULL, TRUE);
-  screen_x = gdk_screen_width();
-  screen_y = gdk_screen_height();
 
   qiv_display = gdk_display_get_default();
 #if GDK_MAJOR_VERSION < 3

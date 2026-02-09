@@ -328,6 +328,8 @@ void show_cursor(qiv_image *q)
 void set_desktop_image(qiv_image *q)
 {
   GdkWindow *root_win = gdk_get_default_root_window();
+  gint screen_x = gdk_window_get_width(root_win);
+  gint screen_y = gdk_window_get_height(root_win);
   gint root_w = screen_x, root_h = screen_y;
   gint root_x = 0, root_y = 0;
 
