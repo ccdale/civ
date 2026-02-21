@@ -37,6 +37,7 @@ Authors:
 
 3.0.3pre
 ========
+  21.02.2026        [tw] Fix dragging image in fullscreen for GDK3
   09.02.2026        [tw] Replace deprecated gdk_screen_width/gdk_screen_height calls
   04.02.2026        [tw] Replace deprecated gdk_cairo_create() calls
   01.02.2026        [tw] Add option to reenable filter by cmdline option

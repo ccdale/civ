@@ -25,14 +25,13 @@ static gboolean displaying_textwindow = FALSE;
 
 static void qiv_enable_mouse_events(qiv_image *q)
 {
-  gdk_window_set_events(q->win, gdk_window_get_events(q->win) &
-                        ~GDK_POINTER_MOTION_HINT_MASK);
+  gdk_window_set_events(q->win, gdk_window_get_events(q->win) & ~GDK_POINTER_MOTION_HINT_MASK);
 }
 
 static void qiv_disable_mouse_events(qiv_image *q)
 {
-  gdk_window_set_events(q->win, gdk_window_get_events(q->win) |
-                        GDK_POINTER_MOTION_HINT_MASK);
+  if(!fullscreen)
+    gdk_window_set_events(q->win, gdk_window_get_events(q->win) | GDK_POINTER_MOTION_HINT_MASK);
 }
 
 static gboolean qiv_cursor_timeout(gpointer data)
@@ -325,7 +324,6 @@ void qiv_handle_event(GdkEvent *ev, gpointer data)
         if (q->drag > 1 && (q->win_x != q->drag_win_x + move_x ||
                             q->win_y != q->drag_win_y + move_y)) {
           GdkEvent *e;
-          qiv_disable_mouse_events(q);
           qiv_drag_image(q, q->drag_win_x + move_x, q->drag_win_y + move_y, "(Drag)", NULL);
           /* el cheapo mouse motion compression */
           while (gdk_events_pending()) {
@@ -338,8 +336,12 @@ void qiv_handle_event(GdkEvent *ev, gpointer data)
               }
               gdk_event_free(e);
             }
+            else {
+             // code should never be here, but it looks it is necessary as
+             // with GDK3 there can be pending events which one can not get
+             break;
+           }
           }
-          qiv_enable_mouse_events(q);
         }
       }
       else {

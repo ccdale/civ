@@ -291,6 +291,7 @@ static void setup_win(qiv_image *q)
 
 //    q->win = gdk_window_new(NULL, &attr, GDK_WA_X|GDK_WA_Y|GDK_WA_TYPE_HINT);
     q->win = gdk_window_new(NULL, &attr, GDK_WA_X|GDK_WA_Y);
+    gdk_window_set_events(q->win, gdk_window_get_events(q->win) & ~GDK_POINTER_MOTION_HINT_MASK);
     gdk_window_set_cursor(q->win, cursor);
     if (!(to_root || to_root_t || to_root_s))
     {
