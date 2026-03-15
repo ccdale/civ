@@ -37,6 +37,7 @@ Authors:
 
 3.0.3pre
 ========
+  15.03.2026        [tw] Add libtiff-dev and libjpeg-dev to debian Build-Depends
   21.02.2026        [tw] Fix dragging image in fullscreen for GDK3
   09.02.2026        [tw] Replace deprecated gdk_screen_width/gdk_screen_height calls
   04.02.2026        [tw] Replace deprecated gdk_cairo_create() calls
