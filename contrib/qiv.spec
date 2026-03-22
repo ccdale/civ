@@ -1,7 +1,7 @@
 # Should work on most rpm based distros. Package names might differ here and there.
 # Tested on RHEL7/CentOS7/RHEL8, make sure epel repository is enabled.
 Name:          qiv
-Version:       3.0.2
+Version:       3.0.3
 Release:       1
 Summary:       A quick image viewer for X
 Source0:       http://spiegl.de/qiv/download/%{name}-%{version}.tar.gz
@@ -65,6 +65,20 @@ rm -rf $RPM_BUILD_ROOT
 %{_prefix}/share/pixmaps/qiv.png
 
 %changelog
+* Sun Mar 22 2026 Thomas Wiegner <wiegner@gmx.de> - 3.0.3
+- Update to 3.0.3
+  + [tw] Fix dragging image in fullscreen for GDK3
+  + [tw] Replace deprecated gdk_screen_width/gdk_screen_height calls
+  + [tw] Replace deprecated gdk_cairo_create() calls
+  + [tw] Add option to reenable filter by cmdline option
+         if compiled with FILTER=0
+  + [tw] Some improvements on file type detection
+  + [tw] Fix some memory leaks (fixes issue #14)
+  + [tw] Improve image position adjusting on multimonitor setup
+  + [tw] Improve window transparency setting
+  + [tw] Remove some deprecated calls. Proper backend setting.
+  + [tw] Merge Makefile patch from N. Parlant
+
 * Wed Apr 23 2025 Thomas Wiegner <wiegner@gmx.de> - 3.0.2
 - Update to 3.0.2
   + [tw] Set gdk backend to X11
