@@ -181,13 +181,15 @@ void qiv_display_text_window(qiv_image *q, const char *infotextdisplay,
   if (text_left < 2)  text_left = 2;            /* if window/screen is smaller than text */
 
 #if GDK_MAJOR_VERSION < 3
-    cr = gdk_cairo_create(q->win);
+  cr = gdk_cairo_create(q->win);
 #else
-    c_rect.width  = width;
-    c_rect.height = height;
-    c_reg = cairo_region_create_rectangle(&c_rect);
-    dc = gdk_window_begin_draw_frame(q->win, c_reg);
-    cr = gdk_drawing_context_get_cairo_context(dc);
+  c_rect.x = text_left;
+  c_rect.y = height/2 - text_h/2 - 4;
+  c_rect.width  = text_w+7;
+  c_rect.height = text_h+7;
+  c_reg = cairo_region_create_rectangle(&c_rect);
+  dc = gdk_window_begin_draw_frame(q->win, c_reg);
+  cr = gdk_drawing_context_get_cairo_context(dc);
 #endif
   set_cairo_color(cr, 0);
   cairo_rectangle(cr, text_left, height/2 - text_h/2 - 4, text_w+7, text_h+7);

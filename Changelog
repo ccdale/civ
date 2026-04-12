@@ -35,8 +35,12 @@ Authors:
   ap: Akos Pasztory           <akos.pasztory@gmail.com>
 
 
-3.0.3
+3.0.4pre
 ========
+  12.04.2026        [tw] Fix blanking image when showing help or exif info
+
+3.0.3
+=====
   15.03.2026        [tw] Add libtiff-dev and libjpeg-dev to debian Build-Depends
   21.02.2026        [tw] Fix dragging image in fullscreen for GDK3
   09.02.2026        [tw] Replace deprecated gdk_screen_width/gdk_screen_height calls
