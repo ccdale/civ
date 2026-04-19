@@ -1,7 +1,7 @@
 # Should work on most rpm based distros. Package names might differ here and there.
 # Tested on RHEL7/CentOS7/RHEL8, make sure epel repository is enabled.
 Name:          qiv
-Version:       3.0.3
+Version:       3.0.4
 Release:       1
 Summary:       A quick image viewer for X
 Source0:       http://spiegl.de/qiv/download/%{name}-%{version}.tar.gz
@@ -65,6 +65,10 @@ rm -rf $RPM_BUILD_ROOT
 %{_prefix}/share/pixmaps/qiv.png
 
 %changelog
+* Sun Apr 19 2026 Thomas Wiegner <wiegner@gmx.de> - 3.0.4
+- Update to 3.0.4
+  + [tw] Fix blanking image when showing help or exif info
+
 * Sun Mar 22 2026 Thomas Wiegner <wiegner@gmx.de> - 3.0.3
 - Update to 3.0.3
   + [tw] Fix dragging image in fullscreen for GDK3

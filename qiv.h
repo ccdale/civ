@@ -7,7 +7,7 @@
 #include <jpeglib.h>
 #endif
 
-#define VERSION "3.0.4pre"
+#define VERSION "3.0.4"
 #define VERSION_FULL "QIV - Quick Image Viewer v"VERSION" - http://qiv.spiegl.de/"
 #define TRASH_DIR ".qiv-trash"
 #define SELECT_DIR ".qiv-select"
