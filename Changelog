@@ -35,8 +35,13 @@ Authors:
   ap: Akos Pasztory           <akos.pasztory@gmail.com>
 
 
-3.0.4
+3.0.5pre
 ========
+  18.05.2026        [tw] merge patches from A.Sampson (gcc16 compile fix,
+                         add DESTDIR for Makefile, Makefile.solaris updates)
+
+3.0.4
+=====
   12.04.2026        [tw] Fix blanking image when showing help or exif info
 
 3.0.3
