@@ -337,7 +337,7 @@ void filter_images(int *images, char **image_names)
 
 static int check_extension(const char *name)
 {
-  char *extn = strrchr(name, '.');
+  const char *extn = strrchr(name, '.');
   int i;
 
   if (extn)
