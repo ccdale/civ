@@ -151,8 +151,8 @@ distclean : clean
 install: $(PROGRAM)
 	@echo "Installing QIV..."
 	@if [ ! -d $(PREFIX)/bin ]; then \
-	  $(INSTALL) -d -m 0755 $(PREFIX)/bin; \
 	  echo install -d -m 0755 $(PREFIX)/bin; \
+	  $(INSTALL) -d -m 0755 $(PREFIX)/bin; \
         fi
 	$(INSTALL) $(STRIP_FLAG) -m 0755 $(PROGRAM) $(PREFIX)/bin
 	@if [ ! -d $(PREFIX)/man/man1 ]; then \
