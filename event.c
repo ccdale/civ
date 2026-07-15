@@ -288,6 +288,7 @@ void qiv_handle_event(GdkEvent *ev, gpointer data)
       {
         qiv_grab(q);
       }
+      break;
 
     case GDK_CONFIGURE:
       if (magnify && !fullscreen) {
@@ -693,6 +694,7 @@ void qiv_handle_event(GdkEvent *ev, gpointer data)
               qiv_load_image(q);
             }
             gdk_window_iconify(q->win);
+            break;
 
             /* Statusbar on/off  */
 

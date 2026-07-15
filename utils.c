@@ -625,23 +625,23 @@ int get_random(int replace, int num, int direction)
     index = -1;
   }
 
-  if (index < 0)         /* no more indices left in this cycle. Build a new */
-    {		         /* array of random numbers, by not sorting on random keys */
-      index = num-1;
+  if (index < 0)    /* no more indices left in this cycle. Build a new */
+  {                 /* array of random numbers, by not sorting on random keys */
+    index = num-1;
 
-      for (m=0;m<num;m++)
-	{
-	  rindices[m] = m; /* Make an array of growing numbers */
-	}
-
-      for (n=0;n<num;n++)   /* simple insertion sort, fine for num small */
-	{
-	  p=(int)(((float)rand()/(float)RAND_MAX) * (num-n)) + n ; /* n <= p < num */
-	  q=rindices[n];
-	  rindices[n]=rindices[p]; /* Switch the two numbers to make random order */
-	  rindices[p]=q;
-	}
+    for (m=0;m<num;m++)
+    {
+      rindices[m] = m; /* Make an array of growing numbers */
     }
+
+    for (n=0;n<num;n++)   /* simple insertion sort, fine for num small */
+    {
+      p=(int)(((float)rand()/(float)RAND_MAX) * (num-n)) + n ; /* n <= p < num */
+      q=rindices[n];
+      rindices[n]=rindices[p]; /* Switch the two numbers to make random order */
+      rindices[p]=q;
+    }
+  }
 
   return rindices[index--];
 }
@@ -1050,7 +1050,7 @@ char **get_exif_values(char *filename)
   ExifTag gps_tags[] = {
     EXIF_TAG_GPS_LATITUDE, EXIF_TAG_GPS_LATITUDE_REF,
     EXIF_TAG_GPS_LONGITUDE, EXIF_TAG_GPS_LONGITUDE_REF,
-    EXIF_TAG_GPS_ALTITUDE, EXIF_TAG_GPS_ALTITUDE
+    EXIF_TAG_GPS_ALTITUDE, EXIF_TAG_GPS_ALTITUDE_REF
   };
 
   j=0;
@@ -1072,19 +1072,20 @@ char **get_exif_values(char *filename)
         j++;
       }
     }
-    for(i=0; i < 6; i+=2)
+    for(i=0; i < sizeof(gps_tags)/sizeof(gps_tags[0]); i+=2)
     {
       entry=exif_content_get_entry( ed->ifd[EXIF_IFD_GPS], gps_tags[i]);
       if(entry)
       {
         line=malloc(256);
         exif_entry_get_value (entry, buffer, 255);
-        if((entry=exif_content_get_entry( ed->ifd[EXIF_IFD_GPS], i+1)))
+        if((entry=exif_content_get_entry( ed->ifd[EXIF_IFD_GPS], gps_tags[i+1])))
         {
           int len=strlen(buffer);
           if(len < 254)
           {
-            buffer[len]=0x20;
+            // Append GPS tag units
+            buffer[len]=' ';
             exif_entry_get_value(entry, buffer+len+1, 254-len);
           }
         }

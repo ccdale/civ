@@ -37,6 +37,8 @@ Authors:
 
 3.0.5pre
 ========
+  15.07.2026        [tw] fix 2 missing breaks in event handling
+                         small fixes in GPS code
   18.05.2026        [tw] merge patches from A.Sampson (gcc16 compile fix,
                          add DESTDIR for Makefile, Makefile.solaris updates)
 
