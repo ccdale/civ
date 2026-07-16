@@ -18,7 +18,9 @@
 #include <dirent.h>
 #include <fcntl.h>
 #include <errno.h>
+#ifdef SUPPORT_LCMS
 #include <tiffio.h>
+#endif
 #include <X11/extensions/dpms.h>
 #ifdef HAVE_EXIF
 #include <libexif/exif-loader.h>
@@ -479,8 +481,8 @@ int checked_atoi (const char *s)
     int num = strtol(s, &endptr, 0);
 
     if (endptr == s || *endptr != '\0') {
-	g_print("Error: %s is not a valid number.\n", s);
-	exit(1);
+        g_print("Error: %s is not a valid number.\n", s);
+        exit(1);
     }
 
     return num;
@@ -492,8 +494,8 @@ float checked_atof (const char *s)
     float num = strtof(s, &endptr);
 
     if (endptr == s || *endptr != '\0') {
-	g_print("Error: %s is not a valid floating point number.\n", s);
-	exit(1);
+        g_print("Error: %s is not a valid floating point number.\n", s);
+        exit(1);
     }
 
     return num;
@@ -502,8 +504,8 @@ float checked_atof (const char *s)
 void usage(char *name, int exit_status)
 {
     g_print("qiv (Quick Image Viewer) v%s\n"
-	"Usage: qiv [options] files ...\n"
-	"See 'man qiv' or type 'qiv --help' for options.\n",
+        "Usage: qiv [options] files ...\n"
+        "See 'man qiv' or type 'qiv --help' for options.\n",
         VERSION);
 
     exit(exit_status);
@@ -514,7 +516,7 @@ void show_help(char *name, int exit_status)
     int i;
 
     g_print("qiv (Quick Image Viewer) v%s\n"
-	"Usage: qiv [options] files ...\n\n",
+        "Usage: qiv [options] files ...\n\n",
         VERSION);
 
     g_print(
@@ -636,7 +638,7 @@ int get_random(int replace, int num, int direction)
 
     for (n=0;n<num;n++)   /* simple insertion sort, fine for num small */
     {
-      p=(int)(((float)rand()/(float)RAND_MAX) * (num-n)) + n ; /* n <= p < num */
+      p = rand() % (num - n) + n; /* n <= p < num */
       q=rindices[n];
       rindices[n]=rindices[p]; /* Switch the two numbers to make random order */
       rindices[p]=q;

@@ -422,7 +422,7 @@ void options_read(int argc, char **argv, qiv_image *q)
         char *fn;
         int i, p;
         for (i=0;i<images;i++) { /* simple insertion sort, fine for small num */
-          p = (int)(((float)rand()/(float)RAND_MAX) * (images-i)) + i;
+          p = rand() % (images - i) + i;
           fn = image_names[i];
           image_names[i] = image_names[p];
           image_names[p] = fn;

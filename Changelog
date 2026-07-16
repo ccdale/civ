@@ -37,6 +37,7 @@ Authors:
 
 3.0.5pre
 ========
+  16.07.2026        [tw] fix index overflow in case rand() == RAND_MAX
   15.07.2026        [tw] fix 2 missing breaks in event handling
                          small fixes in GPS code
   18.05.2026        [tw] merge patches from A.Sampson (gcc16 compile fix,
