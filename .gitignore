@@ -1,0 +1,27 @@
+# Environment files and local secrets
+.env
+.env.*
+!.env.example
+
+# VS Code files that may contain local paths or environment values
+.vscode/launch.json
+.vscode/tasks.json
+.vscode/*.code-workspace
+
+# Operating system files
+.DS_Store
+Thumbs.db
+
+# Editor temporary files
+*.swp
+*.swo
+*~
+
+# Logs and common generated output
+*.log
+coverage/
+dist/
+build/
+node_modules/
+__pycache__/
+.venv/
