@@ -55,7 +55,35 @@ are reported on stderr without preventing viewing.
 The position file contains the relative filename without a trailing newline
 and is excluded from directory scans, even when filtering is disabled.
 Delete it to reset the saved position.
+.SH CONFIGURATION
+Default options are read from
+.B ~/.config/civ.settings
+or
+.B $XDG_CONFIG_HOME/civ.settings
+when XDG_CONFIG_HOME is set.
+The file contains plain key=value entries, without a section header.
+Blank lines and lines starting with # are allowed.
+For defaults equivalent to \-fum:
+.EX
+fullscreen=true
+recursive=true
+maxpect=true
+.EE
+Names match long command-line options without their leading dashes;
+recursive is an alias for recursivedir.
+Flags accept true or false: true applies the option, while false leaves its
+built-in default unchanged. Option meanings are identical to the command line.
+Options taking values accept those values directly, for example fixed_zoom=150
+or bg_color=dark gray. Shell quoting and expansion are not performed.
+Command-line values override settings.
+Use \-\-no-config to ignore all defaults for an invocation.
+Missing or empty settings files leave behavior unchanged; invalid settings
+and read failures are reported on stderr and stop startup.
+The help, version, file, and no-config actions are not supported in settings.
 .SH OPTIONS
+.TP
+.B \-\-no-config
+Ignore the default options in civ.settings.
 .TP
 .B \-h, \-\-help
 Print out a brief help message.

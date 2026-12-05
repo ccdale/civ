@@ -44,6 +44,8 @@ class PositionTests(unittest.TestCase):
         self.temporary = tempfile.TemporaryDirectory(prefix="civ-position-test-")
         self.addCleanup(self.temporary.cleanup)
         self.root = Path(self.temporary.name)
+        self.config = self.root / "config"
+        self.environment = dict(os.environ, XDG_CONFIG_HOME=str(self.config))
 
     def image(self, name):
         path = self.root / name
@@ -57,6 +59,7 @@ class PositionTests(unittest.TestCase):
             process = subprocess.Popen(
                 [str(REPOSITORY / "civ"), *map(str, arguments)],
                 cwd=self.root, stdout=subprocess.DEVNULL, stderr=errors,
+                env=self.environment,
             )
             try:
                 yield process, errors
@@ -213,6 +216,95 @@ class PositionTests(unittest.TestCase):
             errors.seek(0)
             self.assertIn("Unable to read file:", errors.read())
         self.assertEqual(state.read_bytes(), b"previous.jpg")
+
+    def settings(self, contents):
+        self.config.mkdir(exist_ok=True)
+        (self.config / "civ.settings").write_text(contents)
+
+    def fullscreen(self, process):
+        clients = subprocess.check_output(
+            ["xprop", "-root", "_NET_CLIENT_LIST"], text=True,
+        )
+        for window in re.findall(r"0x[0-9a-fA-F]+", clients):
+            properties = subprocess.run(
+                ["xprop", "-id", window, "_NET_WM_PID", "_NET_WM_STATE"],
+                text=True, capture_output=True,
+            )
+            if properties.returncode and "BadWindow" in properties.stderr:
+                continue
+            properties.check_returncode()
+            if re.search(rf"= {process.pid}\s*$", properties.stdout, re.MULTILINE):
+                return "_NET_WM_STATE_FULLSCREEN" in properties.stdout
+        return False
+
+    def test_configured_fum_matches_explicit_options(self):
+        image = self.image("album with spaces/subfolder/photo.jpg")
+        album = image.parent.parent
+        with self.viewer("--no-config", "-fum", album) as (process, _):
+            self.displayed(process, image, "[1/1]")
+            self.wait_for(process, lambda: self.fullscreen(process))
+            expected_zoom = re.search(r"\d+%", self.title(process)).group()
+        self.settings("# My defaults\nfullscreen=true\nrecursive=true\nmaxpect=true\n")
+        with self.viewer(album) as (process, _):
+            self.displayed(process, image, "[1/1]")
+            self.wait_for(process, lambda: self.fullscreen(process))
+            self.assertIn(expected_zoom, self.title(process))
+
+    def test_command_line_values_override_config_and_bypass_works(self):
+        image = self.image("album/photo.jpg")
+        self.settings("fullscreen=true\nfixed_zoom=150\nbg_color=dark gray\n")
+        with self.viewer("-W", "200", image) as (process, _):
+            self.displayed(process, image, "[1/1]")
+            self.assertIn("200%", self.title(process))
+        with self.viewer("--no-config", image) as (process, _):
+            self.displayed(process, image, "[1/1]")
+            self.assertIn("100%", self.title(process))
+            self.assertFalse(self.fullscreen(process))
+        self.settings("fullscreen=false\nrecursive=false\nmaxpect=false\n")
+        with self.viewer(image) as (process, _):
+            self.displayed(process, image, "[1/1]")
+            self.assertIn("100%", self.title(process))
+            self.assertFalse(self.fullscreen(process))
+
+    def test_invalid_settings_report_errors_and_can_be_bypassed(self):
+        image = self.image("album/photo.jpg")
+        for invalid in (
+            "unknown=true\n", "fullscreen=maybe\n", "not a setting\n",
+            "file=images.txt\n", "[other]\nfullscreen=true\n",
+        ):
+            with self.subTest(settings=invalid):
+                self.settings(invalid)
+                result = subprocess.run(
+                    [str(REPOSITORY / "civ"), str(image)],
+                    env=self.environment, capture_output=True, text=True, timeout=8,
+                )
+                self.assertEqual(result.returncode, 1)
+                self.assertIn("civ: cannot load settings", result.stderr)
+        with self.viewer("--no-config", image) as (process, _):
+            self.displayed(process, image, "[1/1]")
+        for arguments in (["--artist_ignore", "--no-config", str(image)],
+                          ["--", "--no-config"]):
+            result = subprocess.run(
+                [str(REPOSITORY / "civ"), *arguments], cwd=self.root,
+                env=self.environment, capture_output=True, text=True, timeout=8,
+            )
+            self.assertEqual(result.returncode, 1)
+            self.assertIn("civ: cannot load settings", result.stderr)
+
+    def test_empty_settings_and_settings_read_errors(self):
+        image = self.image("album/photo.jpg")
+        self.settings("# No defaults yet\n\n")
+        with self.viewer(image) as (process, _):
+            self.displayed(process, image, "[1/1]")
+        filename = self.config / "civ.settings"
+        filename.unlink()
+        filename.mkdir()
+        result = subprocess.run(
+            [str(REPOSITORY / "civ"), str(image)], env=self.environment,
+            capture_output=True, text=True, timeout=8,
+        )
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("civ: cannot load settings", result.stderr)
 
 
 if __name__ == "__main__":

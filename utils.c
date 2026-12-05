@@ -538,6 +538,7 @@ void show_help(char *name, int exit_status)
           "    --fullscreen, -f       Use fullscreen window on start-up\n"
           "    --gamma, -g x          Set gamma to x (-50..100)\n"
           "    --help, -h             This help screen\n"
+          "    --no-config            Ignore defaults from civ.settings\n"
           "    --ignore_path_sort, -P Sort filenames by the name only\n"
           "    --readonly, -R         Disable the deletion feature\n"
           "    --maxpect, -m          Zoom to screen size and preserve aspect ratio\n"

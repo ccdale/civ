@@ -29,6 +29,7 @@ extern int optind, opterr, optopt;
 #define LONGOPT_TRASHBIN 257
 #define LONGOPT_ARTISTIGNORE 258   /* do NOT show artist name if it is this string */
 #define LONGOPT_HIGHDPIFACTOR 259  /* resize everything by this factor */
+#define LONGOPT_NO_CONFIG 260
 
 static char *short_options = "ab:c:Cd:eEfg:hilLmno:pq:rstuvw:xyzA:BDF:GIJKMNPRSTW:X:Y:Z:";
 static struct option long_options[] =
@@ -90,10 +91,117 @@ static struct option long_options[] =
     {"vikeys",           0, NULL, LONGOPT_VIKEYS},
     {"artist_ignore",    1, NULL, LONGOPT_ARTISTIGNORE},
     {"highDPIfactor",    1, NULL, LONGOPT_HIGHDPIFACTOR},
+    {"no-config",        0, NULL, LONGOPT_NO_CONFIG},
     {0,                  0, NULL, 0}
 };
 
 static int mtime_sort = 0, numeric_sort = 0, merged_case_sort = 0, ignore_path_sort = 0;
+
+static int command_line_disables_config(int argc, char **argv)
+{
+  char **arguments = g_new(char *, argc + 1);
+  int c, disabled = 0, saved_opterr = opterr;
+
+  memcpy(arguments, argv, (argc + 1) * sizeof *arguments);
+  opterr = 0;
+  optind = 0;
+  while ((c = getopt_long(argc, arguments, short_options,
+                         long_options, NULL)) != -1) {
+    if (c == LONGOPT_NO_CONFIG)
+      disabled = 1;
+  }
+  optind = 0;
+  opterr = saved_opterr;
+  g_free(arguments);
+  return disabled;
+}
+
+static char **options_with_settings(int *argc, char **argv)
+{
+  char *filename, *contents = NULL, *settings;
+  char **keys;
+  gsize length, key_count, group_count, i;
+  GKeyFile *key_file;
+  GError *error = NULL;
+  GPtrArray *arguments;
+  int j;
+
+  if (command_line_disables_config(*argc, argv))
+    return argv;
+  filename = g_build_filename(g_get_user_config_dir(), "civ.settings", NULL);
+  if (!g_file_get_contents(filename, &contents, &length, &error)) {
+    if (g_error_matches(error, G_FILE_ERROR, G_FILE_ERROR_NOENT)) {
+      g_error_free(error);
+      g_free(filename);
+      return argv;
+    }
+    goto invalid_settings;
+  }
+  if (memchr(contents, '\0', length)) {
+    g_set_error_literal(&error, G_KEY_FILE_ERROR, G_KEY_FILE_ERROR_PARSE,
+                        "Settings contain a NUL byte");
+    goto invalid_settings;
+  }
+  key_file = g_key_file_new();
+  settings = g_strconcat("[civ]\n", contents, NULL);
+  g_free(contents);
+  if (!g_key_file_load_from_data(key_file, settings, -1, G_KEY_FILE_NONE, &error))
+    goto invalid_settings;
+  g_free(settings);
+  keys = g_key_file_get_groups(key_file, &group_count);
+  g_strfreev(keys);
+  if (group_count != 1) {
+    g_set_error_literal(&error, G_KEY_FILE_ERROR, G_KEY_FILE_ERROR_PARSE,
+                        "Settings must be plain key=value entries without sections");
+    goto invalid_settings;
+  }
+  keys = g_key_file_get_keys(key_file, "civ", &key_count, &error);
+  if (error)
+    goto invalid_settings;
+  arguments = g_ptr_array_new();
+  g_ptr_array_add(arguments, argv[0]);
+  for (i = 0; i < key_count; i++) {
+    const char *name = strcmp(keys[i], "recursive") == 0 ? "recursivedir" : keys[i];
+    const struct option *option;
+    char *value = NULL;
+
+    for (option = long_options; option->name; option++) {
+      if (strcmp(option->name, name) == 0)
+        break;
+    }
+    if (!option->name || option->val == 'h' || option->val == 'v' ||
+        option->val == 'F' || option->val == LONGOPT_NO_CONFIG) {
+      g_set_error(&error, G_KEY_FILE_ERROR, G_KEY_FILE_ERROR_KEY_NOT_FOUND,
+                  "Unsupported setting '%s'", keys[i]);
+      goto invalid_settings;
+    }
+    if (option->has_arg) {
+      value = g_key_file_get_string(key_file, "civ", keys[i], &error);
+    } else {
+      gboolean enabled = g_key_file_get_boolean(key_file, "civ", keys[i], &error);
+      if (!error && !enabled)
+        continue;
+    }
+    if (error)
+      goto invalid_settings;
+    g_ptr_array_add(arguments, g_strdup_printf("--%s", option->name));
+    if (value)
+      g_ptr_array_add(arguments, value);
+  }
+  g_strfreev(keys);
+  g_key_file_free(key_file);
+  g_free(filename);
+  for (j = 1; j < *argc; j++)
+    g_ptr_array_add(arguments, argv[j]);
+  *argc = arguments->len;
+  g_ptr_array_add(arguments, NULL);
+  /* Option values and image names retain argv pointers for the process lifetime. */
+  return (char **)g_ptr_array_free(arguments, FALSE);
+
+invalid_settings:
+  fprintf(stderr, "civ: cannot load settings from %s: %s\n", filename, error->message);
+  exit(1);
+}
 
 /* This array makes it easy to sort filenames into merged-case order
  * (e.g. AaBbCcDdEeFf...). */
@@ -247,6 +355,8 @@ int options_read(int argc, char **argv, qiv_image *q)
   int force_statusbar=-1;             /* default is don't force */
   struct stat sb;
 
+  argv = options_with_settings(&argc, argv);
+
   while ((c = getopt_long(argc, argv, short_options,
     long_options, &long_index)) != -1) {
         switch(c) {
@@ -386,6 +496,8 @@ int options_read(int argc, char **argv, qiv_image *q)
                     g_print("Error: %s is not a valid zoom factor.\n",optarg);
                     exit(1);
                 }
+                break;
+            case LONGOPT_NO_CONFIG:
                 break;
             case 0:
             case '?': usage(argv[0], 1);

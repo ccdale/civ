@@ -14,6 +14,35 @@ page are `civ` and `civ(1)`. CIV retains qiv-command, .qiv-trash, and
 packaging files below are inherited from qiv and have not been adapted for CIV;
 use the Makefile installation instead.
 
+Default options
+===============
+
+CIV reads defaults from `~/.config/civ.settings` (or
+`$XDG_CONFIG_HOME/civ.settings` when XDG_CONFIG_HOME is set). For the equivalent
+of `civ -fum`, use:
+
+```
+fullscreen=true
+recursive=true
+maxpect=true
+```
+
+Then invoke `civ <folder>`. Use `civ --no-config <folder>` to ignore the file
+for one invocation. A missing or empty settings file leaves behavior unchanged.
+Invalid settings and read errors are reported on stderr and stop startup.
+
+Settings are plain `key=value` entries without a section header; blank lines
+and lines starting with `#` are allowed. Names match the long command-line
+options (without `--`), with `recursive` as an alias for `recursivedir`.
+Flags accept `true` or `false`: true applies that option, while false leaves
+its built-in default unchanged. Their meanings remain the same as on the
+command line (for example, `no_filter=true` disables filtering).
+Options taking values use those values directly, for example `fixed_zoom=150`
+or `bg_color=dark gray`; shell quoting and expansion are not performed.
+Command-line values take priority over settings. Flags without an inverse
+option can be bypassed using `--no-config`.
+The `help`, `version`, `file`, and `no-config` actions cannot be set in the file.
+
 Remembering folder positions
 ============================
 
