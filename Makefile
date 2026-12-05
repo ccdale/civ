@@ -80,7 +80,7 @@ endif
 #LIBS      += -lXxf86vm
 
 PROGRAM   = civ
-OBJS      = main.o image.o event.o options.o utils.o xmalloc.o
+OBJS      = main.o image.o event.o options.o utils.o position.o xmalloc.o
 HEADERS   = qiv.h
 DEFINES   = $(patsubst %,-DEXTN_%, $(EXTNS)) \
             $(GETOPT_LONG) \

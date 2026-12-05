@@ -37,6 +37,24 @@ is an image viewer developed with gdk3/gdk2. As a result,
 .I civ
 is faster than traditional image viewers such as
 \fIxv\fR or \fIxli\fR.
+.PP
+CIV saves the relative path of each successfully displayed image in
+.B .civ-position
+in the opened folder (the top-level folder when viewing recursively).
+Reopening folders resumes the first supplied folder with a saved image still
+in the loaded list, regardless of changes to list order or image count.
+Explicit image arguments, including with \-\-browse, take priority over
+restoration, but still save their position in their parent folder unless
+they belong to an opened folder. Overlapping opened folders use the most
+specific root for saving.
+.PP
+Saved and explicit selections take priority over a random start.
+Position saving remains enabled with \-\-readonly.
+Missing saved images start normally; invalid state and read/write failures
+are reported on stderr without preventing viewing.
+The position file contains the relative filename without a trailing newline
+and is excluded from directory scans, even when filtering is disabled.
+Delete it to reset the saved position.
 .SH OPTIONS
 .TP
 .B \-h, \-\-help

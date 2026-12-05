@@ -667,6 +667,8 @@ int rreaddir(const char *dirname, int recursive)
   while ((entry = readdir(d)) != NULL) {
     if (strcmp(entry->d_name,".") == 0 ||
         strcmp(entry->d_name,"..") == 0 ||
+        strcmp(entry->d_name,".civ-position") == 0 ||
+        strncmp(entry->d_name,".civ-position.",14) == 0 ||
         strcmp(entry->d_name,TRASH_DIR) == 0)
       continue;
     snprintf(name, sizeof name, "%s/%s", cdirname, entry->d_name);
@@ -724,8 +726,10 @@ int rreadfile(const char *filename)
 		if (line[linelen] == '\n') line[linelen--]  = '\0';
 		if (line[linelen] == '\r') line[linelen--]  = '\0';
 
-		if (stat(line, &sb) >= 0 && S_ISDIR(sb.st_mode))
+		if (stat(line, &sb) >= 0 && S_ISDIR(sb.st_mode)) {
+			qiv_position_add_directory(line);
 			rreaddir(line,1);
+		}
 		else {
 			if (images >= max_image_cnt) {
 				max_image_cnt += 8192;

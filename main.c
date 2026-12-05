@@ -38,7 +38,7 @@ static int check_magic(magic_t cookie, const char *name);
 int main(int argc, char **argv)
 {
   struct timeval tv;
-  int i;
+  int i, initial_image_selected;
 
   // [as] workaround for problem with X composite extension
   // is this still needed with imlib2 ??
@@ -63,7 +63,7 @@ int main(int argc, char **argv)
   main_img.pb = NULL;
   magnify_img.win = NULL;
 
-  options_read(argc, argv, &main_img);
+  initial_image_selected = options_read(argc, argv, &main_img);
 
   if (!images) { /* No images to display */
     g_print("civ: cannot load any images.\n");
@@ -193,9 +193,9 @@ int main(int argc, char **argv)
   gdk_rgba_parse(&image_bg, image_bg_spec);
 #endif
 
-  /* Display first image first, except in random mode */
+  /* Explicit selections and saved positions take priority over random mode. */
 
-  if (random_order)
+  if (random_order && !initial_image_selected)
     next_image(0);
 
   //disabled because 'params' is never used, see above

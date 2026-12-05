@@ -238,10 +238,12 @@ static int my_strcmp(const void *v1, const void *v2)
     return 0;
 }
 
-void options_read(int argc, char **argv, qiv_image *q)
+int options_read(int argc, char **argv, qiv_image *q)
 {
   int long_index, shuffle = 0, need_sort = 1;
   int c, cnt;
+  int explicit_image = 0;
+  char *explicit_filename = NULL;
   int force_statusbar=-1;             /* default is don't force */
   struct stat sb;
 
@@ -334,6 +336,7 @@ void options_read(int argc, char **argv, qiv_image *q)
                   g_print("Error: %s could not be opened: %s.\n",optarg, strerror(errno));
                   exit(1);
                 }
+                explicit_image = 1;
                 break;
             case 'G': disable_grab=1;
                 break;
@@ -406,9 +409,13 @@ void options_read(int argc, char **argv, qiv_image *q)
         }
         while (cnt-- > 0) {
             if (stat(argv[optind], &sb) >= 0 && S_ISDIR(sb.st_mode)) {
+                qiv_position_add_directory(argv[optind]);
                 rreaddir(argv[optind++],recursive);
             }
             else {
+                explicit_image = 1;
+                if (!explicit_filename)
+                    explicit_filename = argv[optind];
                 if (images >= max_image_cnt) {
                     max_image_cnt += 8192;
                     image_names = (char**)xrealloc(image_names,
@@ -454,6 +461,9 @@ void options_read(int argc, char **argv, qiv_image *q)
             filter_images(&images,image_names);
         if(need_sort)
             qsort(image_names, images, sizeof *image_names, my_strcmp);
+        if (explicit_filename)
+            image_idx = find_image(images, image_names, explicit_filename);
     }
 
+    return browse || explicit_image || qiv_position_restore();
 }

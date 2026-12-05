@@ -208,7 +208,13 @@ extern void qiv_ungrab();
 
 /* options.c */
 
-extern void options_read(int, char **, qiv_image *);
+extern int options_read(int, char **, qiv_image *);
+
+/* position.c */
+
+extern void qiv_position_add_directory(const char *);
+extern int qiv_position_restore(void);
+extern void qiv_position_save(void);
 
 /* utils.c */
 

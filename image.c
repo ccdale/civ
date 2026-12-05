@@ -216,6 +216,7 @@ void qiv_load_image(qiv_image *q)
       qiv_exit(1);
     }
     set_desktop_image(q);
+    qiv_position_save();
 #if GDK_MAJOR_VERSION > 2
     // Hmm. GDK3 needs some time for drawing, gdk_flush does not seem to help
     usleep(100*1000);
@@ -228,6 +229,8 @@ void qiv_load_image(qiv_image *q)
                  (load_before.tv_sec + load_before.tv_usec / 1.0e6));
 
   update_image(q, FULL_REDRAW);
+  if (!im)
+    qiv_position_save();
 //    if (magnify && !fullscreen) {  // [lc]
 //     setup_magnify(q, &magnify_img);
 //     update_magnify(q, &magnify_img, FULL_REDRAW, 0, 0);

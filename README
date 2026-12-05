@@ -14,6 +14,31 @@ page are `civ` and `civ(1)`. CIV retains qiv-command, .qiv-trash, and
 packaging files below are inherited from qiv and have not been adapted for CIV;
 use the Makefile installation instead.
 
+Remembering folder positions
+============================
+
+CIV saves each successfully displayed image's path, relative to its opened
+folder, in `.civ-position`. Recursive viewing saves in the top-level folder
+you opened, not in the image's subfolder. When reopening folders, CIV resumes
+the first supplied folder whose saved image is still in the loaded list.
+This identifies the image by name, even if the list order or image count changes.
+Missing saved images start normally; invalid state and I/O failures are reported
+on stderr without preventing viewing.
+
+Explicit image arguments (including `--browse`) take priority over restoration;
+their positions are still saved in the image's parent folder unless it belongs
+to an opened folder. For overlapping opened folders, the most specific root is
+used. Saved and explicit selections take priority over a random start; subsequent
+random navigation is unchanged. Position saving also runs with `--readonly`
+(which continues to protect images from deletion and selection).
+
+The position file contains only the relative filename, without a trailing
+newline. It is excluded from folder scans, even with image filtering disabled.
+Remove `.civ-position` to reset a folder's saved position.
+
+After building, run `python3 tests/test_position.py` for position integration
+tests. They require an X display with an EWMH window manager and `xprop`.
+
 Upstream README
 ==============
 
