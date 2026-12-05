@@ -1,3 +1,4 @@
+.\" Modified by Copilot on 2026-12-05.
 .\" @(#)qiv.1		-*- nroff -*-
 .de EX
 .ne 5
@@ -10,13 +11,17 @@
 .if n .sp .5
 .if t .sp .5
 ..
-.TH qiv 1 "qiv" "fast image viewer for X" "X Tools"
+.TH civ 1 "civ" "fast image viewer for X" "X Tools"
 .SH NAME
-qiv \- a fast gdk3/gdk2 image viewer for X.
+civ \- Chris's quick image viewer, a fork of qiv.
 .br
 
 .br
 Version: 3.0.4, released on 2026-04-19
+.br
+Fork: https://github.com/ccdale/civ
+.br
+Upstream: https://codeberg.org/ciberandy/qiv.git
 .br
 by Andy Spiegl - http://qiv.spiegl.de/ - qiv.andy@spiegl.de
 .br
@@ -24,12 +29,12 @@ originally by Adam Kopacz / KLOGRAFX.DE Network
 .br
 http://www.klografx.net/qiv/ - adam.k@klografx.de
 .SH SYNOPSIS
-.B qiv
+.B civ
 [options] file ...
 .SH DESCRIPTION
-.I qiv
+.I civ
 is an image viewer developed with gdk3/gdk2. As a result,
-.I qiv
+.I civ
 is faster than traditional image viewers such as
 \fIxv\fR or \fIxli\fR.
 .SH OPTIONS
@@ -38,7 +43,7 @@ is faster than traditional image viewers such as
 Print out a brief help message.
 .TP
 .B \-\-display \fIdisp\fB
-Open qiv window on display \fIdisp\fR.
+Open civ window on display \fIdisp\fR.
 .TP
 .B \-F, \-\-file \fIfile | stdin\fB
 Read file names from \fIfile\fR or \fIstdin\fR, one name per line. This option can be
@@ -46,7 +51,7 @@ specified multiple times to read from several files, and will not
 affect other file names passed on the command line.
 .TP
 .B \-u, \-\-recursivedir
-Change the behavior of qiv to recursively descend into the directories given
+Change the behavior of civ to recursively descend into the directories given
 on the command line.
 .TP
 .B \-L, \-\-followlinks
@@ -91,7 +96,7 @@ Set contrast to \fIx\fR (-50..100).
 Set gamma to \fIx\fR (-50..100).
 .TP
 .B \-n, \-\-no_filter
-Disable filtering of images by extension. Normally, qiv
+Disable filtering of images by extension. Normally, civ
 will only load images with an image extension such as .jpg, .png, .gif ...
 This option lets you load any file as an image.
 .TP
@@ -118,7 +123,7 @@ Grab the pointer in windowed mode.
 .TP
 .B \-G, \-\-disable_grab
 Disable grabbing the pointer/kbd in fullscreen mode. Useful e.g. if
-qiv displays images on a display other than where it was invoked
+civ displays images on a display other than where it was invoked
 from. Use with caution!
 .TP
 .B \-v, \-\-version
@@ -129,7 +134,7 @@ Set root background color to named color \fIx\fR or 24 bit hex RGB triple
 in the format \fI#RRGGBB\fR.
 .TP
 .B \-C, \-\-cycle
-Change cycle behaviour. qiv will exit after last picture has been shown.
+Change cycle behaviour. civ will exit after last picture has been shown.
 .TP
 .B \-s, \-\-slide
 Start slideshow immediately. This can also be used for the desktop
@@ -195,8 +200,8 @@ Use color profile file x as source profile for all images
 Use color profile file x as display profile for all images
 .TP
 .B \-B, \-\-browse
-This option is useful when configuring qiv to be used with a file manager.
-qiv will scan the directory of the clicked image and allow you to scroll
+This option is useful when configuring civ to be used with a file manager.
+civ will scan the directory of the clicked image and allow you to scroll
 through those images.
 .TP
 .B \-\-trashbin
@@ -206,17 +211,17 @@ work, open the trash bin and restore the image instead.
 .B \-\-vikeys
 Enable movement with h/j/k/l, vi-style (HJKL will do what hjkl previously did)
 .SH EXAMPLES
-qiv \-atsd2 *.jpg
+civ \-atsd2 *.jpg
 .br
-qiv \-\-maxpect \-\-root image.png
+civ \-\-maxpect \-\-root image.png
 .br
-qiv \-\-maxpect \-\-slide \-\-random \-\-delay=2 *
+civ \-\-maxpect \-\-slide \-\-random \-\-delay=2 *
 .br
-qiv \-\-maxpect \-\-scale_down \-\-slide \-\-delay=2 `find / *`
+civ \-\-maxpect \-\-scale_down \-\-slide \-\-delay=2 `find / *`
 .br
-qiv \-\-bg_color 0000FF \-\-root image.png
+civ \-\-bg_color 0000FF \-\-root image.png
 .br
-qiv \-\-bg_color blue \-\-root image.png
+civ \-\-bg_color blue \-\-root image.png
 .SH KEYS
 .EX
 space/left mouse/wheel right       next picture
@@ -284,15 +289,15 @@ Wheel Left/Right                    move image horizontally
 Extra mouse buttons (8,9)           zoom out/in (10%)
 .EE
 .SH DELETING
-qiv doesn't actually delete files. It creates a directory named ".qiv-trash"
-and moves the images to that directory. qiv maintains the directory
+civ doesn't actually delete files. It creates a directory named ".qiv-trash"
+and moves the images to that directory. civ maintains the directory
 structure of your "deleted" images. You can also undelete the most
 recently trashed images in reverse order, which moves each file back
 into its original directory. There is a limit to how many deletions
 can be undone, but it should be pretty large (currently 1024 items).
 Sometimes this feature might be unwanted. To prevent accidents you can
 specify the "-R" option to disable this feature. If the "--trashbin" option
-is used qiv will move the deleted pictures to the users trash bin. In that
+is used civ will move the deleted pictures to the users trash bin. In that
 case undeleting with pressing "u" will not work. Open the trash bin and
 restore the image instead.
 .SH IMWHEEL SUPPORT
@@ -303,7 +308,7 @@ XF86Config. If imwheel (a program used to emulate key pressed when
 wheel is used for program not supporting wheel), the following two
 lines must be add to imwheel config file :
 .P
-"qiv"
+"civ"
 .br
 @Exclude
 .SH USER-DEFINED KEYBOARD ACTIONS
@@ -312,7 +317,7 @@ Keys 0-9 will invoke
 with the key pressed as the first argument and the current image filename
 as the second argument.
 .B qiv-command
-is not distributed with qiv; it is to be supplied by the user.  Thus, this
+is not distributed with civ; it is to be supplied by the user.  Thus, this
 feature could be enabled by placing a simple shell script such as the following in
 the command search path (for example, in the user's ~/bin directory):
 .P
@@ -325,12 +330,12 @@ case $1 in
 esac
 .EE
 .P
-If the first line of the output is like "NEWNAME=xxxxxxx" then qiv
+If the first line of the output is like "NEWNAME=xxxxxxx" then civ
 thinks that the filename of the currently displayed image has
 changed to this new name and updates its internal filelist.
 This is very useful when using qiv-command to rename files.
 .P
-Please also see the example that came together with qiv.
+Please also see the example that came together with civ.
 .EE
 .SH AUTHORS
 .EX
@@ -375,10 +380,12 @@ qiv homepage: http://qiv.spiegl.de/
 homepage of original author Adam Kopacz <adam.k@klografx.de>
  http://www.klografx.net/qiv/
 .P
-Mail bug, reports and comments to Andy Spiegl <qiv.andy@spiegl.de>
+For CIV issues, see https://github.com/ccdale/civ/issues.
 .P
-Sending a SIGUSR1 to qiv will cause the program to flip to next picture.
+Upstream contact: Mail bug, reports and comments to Andy Spiegl <qiv.andy@spiegl.de>
+.P
+Sending a SIGUSR1 to civ will cause the program to flip to next picture.
 SIGUSR2 will move to previous.
 .P
-This program is covered by the GNU GPL; see the file COPYING for
+This program is covered by the GNU GPL; see the file README.COPYING for
 details.

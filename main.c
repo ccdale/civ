@@ -1,4 +1,5 @@
 /*
+  Modified by Copilot on 2026-12-05.
   Module       : main.c
   Purpose      : GDK Quick Image Viewer (qiv)
   More         : see qiv README
@@ -65,11 +66,11 @@ int main(int argc, char **argv)
   options_read(argc, argv, &main_img);
 
   if (!images) { /* No images to display */
-    g_print("qiv: cannot load any images.\n");
+    g_print("civ: cannot load any images.\n");
     usage(argv[0],1);
   }
   if (!has_display) { /* No DISPLAY */
-    g_print("qiv: DISPLAY not set.\n");
+    g_print("civ: DISPLAY not set.\n");
     usage(argv[0],1);
   }
 #ifdef SUPPORT_LCMS
@@ -84,7 +85,7 @@ int main(int argc, char **argv)
 
     if (h_source_profile == NULL)
     {
-      g_print("qiv: cannot create source color profile.\n");
+      g_print("civ: cannot create source color profile.\n");
       usage(argv[0],1);
     }
 
@@ -95,7 +96,7 @@ int main(int argc, char **argv)
     }
     if (h_display_profile == NULL)
     {
-      g_print("qiv: cannot create display color profile.\n");
+      g_print("civ: cannot create display color profile.\n");
       usage(argv[0],1);
     }
 

@@ -1,3 +1,22 @@
+Modified by Copilot on 2026-12-05.
+
+CIV - Chris's quick image viewer
+================================
+
+CIV is Chris's independent fork of Quick Image Viewer (qiv), based on
+https://codeberg.org/ciberandy/qiv.git. The original authors and contributors
+are credited below and in Changelog. CIV is distributed under GPL version 2;
+see README.COPYING. The upstream history is retained in this repository.
+
+Build with `make` and install with `make install`; the executable and manual
+page are `civ` and `civ(1)`. CIV retains qiv-command, .qiv-trash, and
+.qiv-select for compatibility with existing qiv setups. The Debian and RPM
+packaging files below are inherited from qiv and have not been adapted for CIV;
+use the Makefile installation instead.
+
+Upstream README
+==============
+
 Quick Image Viewer (qiv) by Andy Spiegl
 http://qiv.spiegl.de/ - qiv.andy@spiegl.de
 ---------------------------------------------------------------------------

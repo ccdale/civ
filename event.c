@@ -1,4 +1,5 @@
 /*
+  Modified by Copilot on 2026-12-05.
   Module       : event.c
   Purpose      : Handle GDK events
   More         : see qiv README
@@ -823,7 +824,7 @@ void qiv_handle_event(GdkEvent *ev, gpointer data)
               qiv_drag_image(q, q->win_x, q->win_y - move_step, "(Moving up)", "(Cannot move further up)");
             } else {
               snprintf(infotext, sizeof infotext, "(Moving works only in fullscreen mode)");
-              fprintf(stdout, "qiv: Moving works only in fullscreen mode\n");
+              fprintf(stdout, "civ: Moving works only in fullscreen mode\n");
             }
             break;
 
@@ -844,7 +845,7 @@ void qiv_handle_event(GdkEvent *ev, gpointer data)
               qiv_drag_image(q, q->win_x, q->win_y + move_step, "(Moving down)", "(Cannot move further down)");
             } else {
               snprintf(infotext, sizeof infotext, "(Moving works only in fullscreen mode)");
-              fprintf(stdout, "qiv: Moving works only in fullscreen mode\n");
+              fprintf(stdout, "civ: Moving works only in fullscreen mode\n");
             }
             break;
 

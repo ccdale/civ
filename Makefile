@@ -1,4 +1,5 @@
 #######################################################################
+# Modified by Copilot on 2026-12-05.
 # Makefile for qiv - Quick Image Viewer - http://qiv.spiegl.de/
 # User Options
 #######################################################################
@@ -78,7 +79,7 @@ endif
 # the linking option -lXxf86vm.
 #LIBS      += -lXxf86vm
 
-PROGRAM   = qiv
+PROGRAM   = civ
 OBJS      = main.o image.o event.o options.o utils.o xmalloc.o
 HEADERS   = qiv.h
 DEFINES   = $(patsubst %,-DEXTN_%, $(EXTNS)) \
@@ -112,7 +113,7 @@ ifdef MAGIC
 LIBS    += -lmagic
 endif
 
-PROGRAM_G = qiv-g
+PROGRAM_G = civ-g
 OBJS_G    = $(OBJS:.o=.g)
 DEFINES_G = $(DEFINES) -DDEBUG
 
@@ -148,7 +149,7 @@ distclean : clean
 	rm -f $(PROGRAM) $(PROGRAM_G)
 
 install: $(PROGRAM)
-	@echo "Installing QIV..."
+	@echo "Installing CIV..."
 	@if [ ! -e $(DESTDIR)$(PREFIX)/bin ]; then \
 	  echo install -d -m 0755 $(DESTDIR)$(PREFIX)/bin; \
 	  $(INSTALL) -d -m 0755 $(DESTDIR)$(PREFIX)/bin; \
@@ -158,22 +159,22 @@ install: $(PROGRAM)
 	  echo install -d -m 0755 $(DESTDIR)$(PREFIX)/share/man/man1; \
 	  $(INSTALL) -d -m 0755 $(DESTDIR)$(PREFIX)/share/man/man1; \
 	fi
-	$(INSTALL) -m 0644 $(PROGRAM).1 $(DESTDIR)$(PREFIX)/share/man/man1
+	$(INSTALL) -m 0644 qiv.1 $(DESTDIR)$(PREFIX)/share/man/man1/$(PROGRAM).1
 	$(COMPRESS_PROG) $(DESTDIR)$(PREFIX)/share/man/man1/$(PROGRAM).1
 	@if [ ! -e $(DESTDIR)$(PREFIX)/share/pixmaps ]; then \
 	  echo install -d -m 0755 $(DESTDIR)$(PREFIX)/share/pixmaps; \
 	  $(INSTALL) -d -m 0755 $(DESTDIR)$(PREFIX)/share/pixmaps; \
 	fi
-	$(INSTALL) -m 0644 qiv.png $(DESTDIR)$(PREFIX)/share/pixmaps/qiv.png
+	$(INSTALL) -m 0644 qiv.png $(DESTDIR)$(PREFIX)/share/pixmaps/civ.png
 	@if [ ! -e $(DESTDIR)$(PREFIX)/share/applications ]; then \
 	  echo install -d -m 0755 $(DESTDIR)$(PREFIX)/share/applications; \
 	  $(INSTALL) -d -m 0755 $(DESTDIR)$(PREFIX)/share/applications; \
 	fi
-	$(INSTALL) -m 0644 qiv.desktop $(DESTDIR)$(PREFIX)/share/applications/qiv.desktop
+	$(INSTALL) -m 0644 qiv.desktop $(DESTDIR)$(PREFIX)/share/applications/civ.desktop
 	@echo "\nDont forget to look into the \"qiv-command\" file and install it!\n-> cp qiv-command.example $(DESTDIR)$(PREFIX)/bin/qiv-command\n\n"
 
 check: $(PROGRAM)
-	@if ./qiv -f ./intro.jpg ; \
+	@if ./$(PROGRAM) -f ./intro.jpg ; \
 	then echo "-- Test Passed --" ; \
 	else echo "-- Test Failed --" ; \
 	fi

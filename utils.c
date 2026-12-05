@@ -1,4 +1,5 @@
 /*
+  Modified by Copilot on 2026-12-05.
   Module       : utils.c
   Purpose      : Various utilities for qiv
   More         : see qiv README
@@ -503,9 +504,9 @@ float checked_atof (const char *s)
 
 void usage(char *name, int exit_status)
 {
-    g_print("qiv (Quick Image Viewer) v%s\n"
-        "Usage: qiv [options] files ...\n"
-        "See 'man qiv' or type 'qiv --help' for options.\n",
+    g_print("civ (Chris's quick image viewer) v%s\n"
+        "Usage: civ [options] files ...\n"
+        "See 'man civ' or type 'civ --help' for options.\n",
         VERSION);
 
     exit(exit_status);
@@ -515,8 +516,8 @@ void show_help(char *name, int exit_status)
 {
     int i;
 
-    g_print("qiv (Quick Image Viewer) v%s\n"
-        "Usage: qiv [options] files ...\n\n",
+    g_print("civ (Chris's quick image viewer) v%s\n"
+        "Usage: civ [options] files ...\n\n",
         VERSION);
 
     g_print(
@@ -528,7 +529,7 @@ void show_help(char *name, int exit_status)
           "    --center, -e           Disable window centering\n"
           "    --contrast, -c x       Set contrast to x (-50..100)\n"
           "    --cycle, -C            do not cycle after last image\n"
-          "    --display x            Open qiv window on display x\n"
+          "    --display x            Open civ window on display x\n"
           "    --do_grab, -a          Grab the pointer in windowed mode\n"
           "    --disable_grab, -G     Disable pointer/kbd grab in fullscreen mode\n"
           "    --fixed_width, -w x    Window with fixed width x\n"
@@ -599,13 +600,13 @@ void show_help(char *name, int exit_status)
     for (i=0; image_extensions[i]; i++)
 	g_print("%s%s", (i%8) ? " " : "\n    ", image_extensions[i]);
 #if HAVE_MAGIC
-    g_print("\nCompiled with libmagic, qiv will try to autodetect these file types");
+    g_print("\nCompiled with libmagic, civ will try to autodetect these file types");
     g_print("\nUse --no_filter/-n to disable");
 #endif
     g_print("\n\n");
 
-    g_print("Homepage: http://qiv.spiegl.de/\n"
-	    "Please mail bug reports and comments to Andy Spiegl <qiv.andy@spiegl.de>\n");
+    g_print("CIV: https://github.com/ccdale/civ\n"
+            "Upstream qiv: https://codeberg.org/ciberandy/qiv.git\n");
 
     exit(exit_status);
 }
@@ -744,14 +745,14 @@ gboolean color_alloc(const char *name, GdkColor *color)
     result = gdk_color_parse(name, color);
 
     if (!result) {
-        fprintf(stderr, "qiv: can't parse color '%s'\n", name);
+        fprintf(stderr, "civ: can't parse color '%s'\n", name);
         name = "black";
     }
 
     result = gdk_colormap_alloc_color(cmap, color, FALSE, TRUE);
 
     if (!result) {
-        fprintf(stderr, "qiv: can't alloc color '%s'\n", name);
+        fprintf(stderr, "civ: can't alloc color '%s'\n", name);
         color->pixel = 0;
     }
 
@@ -901,21 +902,21 @@ char *get_icc_profile(char *filename)
 
         // workaround: if there is only one ICC header, ignore a wrong value by setting it to 1
         if((seq_max == 1) && (seq_id != 1)){
-            printf("qiv warning: fixing incorrect ICC chunk ID in %s\n", filename);
+            printf("civ warning: fixing incorrect ICC chunk ID in %s\n", filename);
             seq_id = 1;
         }
 
         // Sanity checks
         // id runs from 1 to max ID, max ID must stay same for all ICC tags, size of ICC data > 0
         if((seq_id < 1) || (seq_id > seq_max) || (seq_size <= 0) || (seq_max != marker->data[icc_string_len+1])){
-          printf("qiv warning: %s contains illegal ICC tag\n", filename);
+          printf("civ warning: %s contains illegal ICC tag\n", filename);
           free(tag_length);
           free(tag_ptr);
           return NULL;
         }
         // we already had this ID
         if(tag_length[seq_id-1]){
-          printf("qiv warning: %s contains duplicate ICC sequence number\n", filename);
+          printf("civ warning: %s contains duplicate ICC sequence number\n", filename);
           free(tag_length);
           free(tag_ptr);
           return NULL;
@@ -949,7 +950,7 @@ char *get_icc_profile(char *filename)
     }
     else if(i != seq_max){
       /* icc markers are missing */
-      printf("qiv warning: %s has incomplete ICC profile\n", filename);
+      printf("civ warning: %s has incomplete ICC profile\n", filename);
       free(tag_length);
       free(tag_ptr);
       return NULL;

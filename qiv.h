@@ -1,3 +1,4 @@
+/* Modified by Copilot on 2026-12-05. */
 #include <gdk/gdk.h>
 #include <unistd.h>
 #include <stdlib.h>
@@ -8,7 +9,7 @@
 #endif
 
 #define VERSION "3.0.5pre"
-#define VERSION_FULL "QIV - Quick Image Viewer v"VERSION" - http://qiv.spiegl.de/"
+#define VERSION_FULL "CIV - Chris's quick image viewer v"VERSION" - https://github.com/ccdale/civ"
 #define TRASH_DIR ".qiv-trash"
 #define SELECT_DIR ".qiv-select"
 #define SLIDE_DELAY 3000 /* milliseconds */

@@ -1,4 +1,5 @@
 /*
+  Modified by Copilot on 2026-12-05.
   Module       : options.c
   Purpose      : Read and evaluate command line options
   More         : see qiv README
@@ -308,7 +309,7 @@ void options_read(int argc, char **argv, qiv_image *q)
                 break;
             case 'L': followlinks=1;
                 break;
-            case 'v': g_print("qiv (Quick Image Viewer) v%s\n", VERSION);
+            case 'v': g_print("civ (Chris's quick image viewer) v%s\n", VERSION);
                 exit(0);
                 break;
             case 'w': q->win_w = fixed_window_size = checked_atoi(optarg);

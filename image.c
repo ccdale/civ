@@ -1,4 +1,5 @@
 /*
+  Modified by Copilot on 2026-12-05.
   Module       : image.c
   Purpose      : Routines dealing with image display
   More         : see qiv README
@@ -102,7 +103,7 @@ int img_from_pixbuf_loader(char * image_name, int * has_alpha, GError ** err, qi
         }
         else
         {
-            printf("qiv warning: %s contains corrupt color profile\n",image_name);
+            printf("civ warning: %s contains corrupt color profile\n",image_name);
         }
         free(icc_profile);
     }
@@ -211,7 +212,7 @@ void qiv_load_image(qiv_image *q)
   /* desktop-background -> exit */
   if (to_root || to_root_t || to_root_s) {
     if (im) {
-      fprintf(stderr, "qiv: cannot load background_image\n");
+      fprintf(stderr, "civ: cannot load background_image\n");
       qiv_exit(1);
     }
     set_desktop_image(q);
@@ -538,7 +539,7 @@ void zoom_out(qiv_image *q)
     }
   } else {
     snprintf(infotext, sizeof infotext, "(Cannot zoom out more)");
-    fprintf(stderr, "qiv: cannot zoom out more\n");
+    fprintf(stderr, "civ: cannot zoom out more\n");
   }
 }
 
@@ -644,7 +645,7 @@ void update_image(qiv_image *q, int mode)
 
   if (q->error) {
     g_snprintf(q->win_title, sizeof q->win_title,
-        "qiv: ERROR! cannot load image: %s", image_names[image_idx]);
+        "civ: ERROR! cannot load image: %s", image_names[image_idx]);
     gdk_display_beep(qiv_display);
 
     /* take this image out of the file list */
@@ -672,7 +673,7 @@ void update_image(qiv_image *q, int mode)
 
     if (mode == MOVED) {
       g_snprintf(q->win_title, sizeof q->win_title,
-                 "qiv: %s (%dx%d) %d%% [%d/%d] b%d/c%d/g%d %s",
+                 "civ: %s (%dx%d) %d%% [%d/%d] b%d/c%d/g%d %s",
                  image_names[image_idx], q->orig_w, q->orig_h,
                  myround( (1.0-(q->orig_w - q->win_w)/(double)q->orig_w)*100 / highDPIfactor ),
                  image_idx+1, images,
@@ -687,7 +688,7 @@ void update_image(qiv_image *q, int mode)
 #endif
 
       g_snprintf(q->win_title, sizeof q->win_title,
-                 "qiv: %s (%dx%d) %d%% [%d/%d] b%d/c%d/g%d %s %1.01fs",
+                 "civ: %s (%dx%d) %d%% [%d/%d] b%d/c%d/g%d %s %1.01fs",
                  image_names[image_idx], q->orig_w, q->orig_h,
                  myround( (1.0-(q->orig_w - q->win_w)/(double)q->orig_w)*100 / highDPIfactor ),
                  image_idx+1, images,

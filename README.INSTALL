@@ -1,3 +1,9 @@
+Modified by Copilot on 2026-12-05.
+
+For CIV, run "make" followed by "make install". The installed executable is
+"civ". The Debian packaging instructions below are retained from upstream and
+have not been adapted for CIV.
+
 Please read the "README" file first!
 
 If you are using Debian/GNU Linux (or a derivative thereof) just type:

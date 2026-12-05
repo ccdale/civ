@@ -1,10 +1,11 @@
 [Desktop Entry]
+# Modified by Copilot on 2026-12-05.
 Version=1.0
-Name=qiv
-Comment=Quick Image Viewer
-TryExec=qiv
-Exec=qiv -tB %U
-Icon=qiv
+Name=civ
+Comment=Chris's quick image viewer
+TryExec=civ
+Exec=civ -tB %U
+Icon=civ
 StartupNotify=false
 Terminal=false
 Type=Application
